@@ -1,0 +1,3551 @@
+<!DOCTYPE html>
+<html lang="en" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMDc0NDI2MDUzNzMwNzUyNjQzNyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzcwZGU4N2Y3YTA5MzgxZTZfbW9sdGxvZy5odG1sLTc3NiJ9LCJleHAiOjE3OTYzNzY0ODIsImlhdCI6MTc5NjM3Mjg4MiwiYWxnIjoiUlMyNTYifQ.YDbkKB2tyNJdkCD5wIIhaMAm83FT41hBIFC9c30eNabTR-fgB1RMt8kFjAX2mdcKXPyeDbfOXSf--zkiNyamOULXVtiogzjQBI_t4E17MDcqkcEt7lSBu-Vv2iJ4Pfwwwonpub9m4v8oZWSX27ttk9FxuyBAh5hrsmhsO3GhT55OiRXD5OG4I7_TQ5vKQUVMOcVNz0Q8jsYQ3zEW4hJc0kLPSPLmDLSjyvIxW68U4eDWJ5JDs-4-l1Gbi4_CVbPB5ViInbB88E9dq5lIByjDdRRegXKbS6sA6PXJc7yvcLomxQIOh9qC1JauzaRwt4j4EeNXz-LDAFV1do8B-5gWYg","c_70de87f7a09381e6_moltlog.html-776")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#12161d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MoltLog">
+  <link id="dynamic-manifest-link" rel="manifest" href="./manifest.json">
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="./icon-192.svg">
+  <title>MoltLog — Arachnid Growth &amp; Husbandry Tracker</title>
+  <!-- Load Inter font and Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Configure Tailwind theme tokens for deep slate/charcoal & warm amber/ochre -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0b0e12',
+            charcoal: '#12161d',
+            slatecard: '#181d26',
+            slateelevated: '#1f2632',
+            amberochre: '#e08e26',
+            amberbright: '#f5a638',
+            moss: '#3b875e',
+            terracotta: '#c95b42',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbars and smooth transitions */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a3342;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3d495e;
+    }
+    body {
+      background-color: #0b0e12;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, -apple-system, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.right-5{right:1.25rem}.top-0{top:0px}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1\.5{margin-bottom:0.375rem}.ml-1{margin-left:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-4{margin-top:1rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-video{aspect-ratio:16 / 9}.h-10{height:2.5rem}.h-12{height:3rem}.h-16{height:4rem}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-full{height:100%}.max-h-96{max-height:24rem}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-16{width:4rem}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-7xl{max-width:80rem}.max-w-\[220px\]{max-width:220px}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.max-w-\[88\%\]{max-width:88%}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.resize-none{resize:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-start{justify-content:flex-start}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amberochre\/30{border-color:rgb(224 142 38 / 0.3)}.border-amberochre\/35{border-color:rgb(224 142 38 / 0.35)}.border-amberochre\/40{border-color:rgb(224 142 38 / 0.4)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-slate-800\/90{border-color:rgb(30 41 59 / 0.9)}.border-terracotta\/30{border-color:rgb(201 91 66 / 0.3)}.bg-amberbright{--tw-bg-opacity:1;background-color:rgb(245 166 56 / var(--tw-bg-opacity, 1))}.bg-amberochre{--tw-bg-opacity:1;background-color:rgb(224 142 38 / var(--tw-bg-opacity, 1))}.bg-amberochre\/15{background-color:rgb(224 142 38 / 0.15)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-charcoal{--tw-bg-opacity:1;background-color:rgb(18 22 29 / var(--tw-bg-opacity, 1))}.bg-charcoal\/60{background-color:rgb(18 22 29 / 0.6)}.bg-charcoal\/95{background-color:rgb(18 22 29 / 0.95)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-obsidian{--tw-bg-opacity:1;background-color:rgb(11 14 18 / var(--tw-bg-opacity, 1))}.bg-obsidian\/75{background-color:rgb(11 14 18 / 0.75)}.bg-obsidian\/90{background-color:rgb(11 14 18 / 0.9)}.bg-slatecard{--tw-bg-opacity:1;background-color:rgb(24 29 38 / var(--tw-bg-opacity, 1))}.bg-slateelevated{--tw-bg-opacity:1;background-color:rgb(31 38 50 / var(--tw-bg-opacity, 1))}.bg-terracotta{--tw-bg-opacity:1;background-color:rgb(201 91 66 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-charcoal{--tw-gradient-from:#12161d var(--tw-gradient-from-position);--tw-gradient-to:rgb(18 22 29 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-charcoal{--tw-gradient-to:rgb(18 22 29 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #12161d var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-slatecard\/80{--tw-gradient-to:rgb(24 29 38 / 0.8) var(--tw-gradient-to-position)}.object-cover{object-fit:cover}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pb-6{padding-bottom:1.5rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amberbright{--tw-text-opacity:1;color:rgb(245 166 56 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-obsidian{--tw-text-opacity:1;color:rgb(11 14 18 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-terracotta{--tw-text-opacity:1;color:rgb(201 91 66 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.placeholder-slate-600::placeholder{--tw-placeholder-opacity:1;color:rgb(71 85 105 / var(--tw-placeholder-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-amberochre\/30 *::selection{background-color:rgb(224 142 38 / 0.3)}.selection\:text-amberbright *::selection{--tw-text-opacity:1;color:rgb(245 166 56 / var(--tw-text-opacity, 1))}.selection\:bg-amberochre\/30::selection{background-color:rgb(224 142 38 / 0.3)}.selection\:text-amberbright::selection{--tw-text-opacity:1;color:rgb(245 166 56 / var(--tw-text-opacity, 1))}.file\:mr-3::file-selector-button{margin-right:0.75rem}.file\:rounded-xl::file-selector-button{border-radius:0.75rem}.file\:border-0::file-selector-button{border-width:0px}.file\:bg-amberochre\/20::file-selector-button{background-color:rgb(224 142 38 / 0.2)}.file\:px-3::file-selector-button{padding-left:0.75rem;padding-right:0.75rem}.file\:py-2::file-selector-button{padding-top:0.5rem;padding-bottom:0.5rem}.file\:text-xs::file-selector-button{font-size:0.75rem;line-height:1rem}.file\:font-semibold::file-selector-button{font-weight:600}.file\:text-amberbright::file-selector-button{--tw-text-opacity:1;color:rgb(245 166 56 / var(--tw-text-opacity, 1))}.hover\:border-amberochre\/40:hover{border-color:rgb(224 142 38 / 0.4)}.hover\:bg-amberbright:hover{--tw-bg-opacity:1;background-color:rgb(245 166 56 / var(--tw-bg-opacity, 1))}.hover\:bg-red-500:hover{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.hover\:bg-slatecard:hover{--tw-bg-opacity:1;background-color:rgb(24 29 38 / var(--tw-bg-opacity, 1))}.hover\:bg-slateelevated:hover{--tw-bg-opacity:1;background-color:rgb(31 38 50 / var(--tw-bg-opacity, 1))}.hover\:bg-terracotta\/10:hover{background-color:rgb(201 91 66 / 0.1)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.hover\:file\:bg-amberochre\/30::file-selector-button:hover{background-color:rgb(224 142 38 / 0.3)}.focus\:border-amberochre:focus{--tw-border-opacity:1;border-color:rgb(224 142 38 / var(--tw-border-opacity, 1))}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:inline-flex{display:inline-flex}.sm\:w-52{width:13rem}.sm\:w-auto{width:auto}.sm\:max-w-\[80\%\]{max-width:80%}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-2\.5{gap:0.625rem}.sm\:self-auto{align-self:auto}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-0{padding-left:0px;padding-right:0px}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}}@media (min-width: 1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+<body class="min-h-screen bg-obsidian text-slate-100 antialiased selection:bg-amberochre/30 selection:text-amberbright">
+  <!-- App Root Container -->
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-charcoal/95 backdrop-blur border-b border-slate-800/90">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <!-- Brand Logo & Name -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-amberochre/15 border border-amberochre/40 flex items-center justify-center text-amberbright shrink-0">
+            <!-- Custom Spider / Molt Emblem SVG -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="14" rx="3.2" ry="4.2" fill="currentColor" fill-opacity="0.2"></ellipse>
+              <circle cx="12" cy="8.5" r="2"></circle>
+              <path d="M9.5 11L4 7.5L2.5 12"></path>
+              <path d="M14.5 11L20 7.5L21.5 12"></path>
+              <path d="M9 13.5L3 13.5L1.5 18.5"></path>
+              <path d="M15 13.5L21 13.5L22.5 18.5"></path>
+              <path d="M9.5 16L4.5 18.5L4 22"></path>
+              <path d="M14.5 16L19.5 18.5L20 22"></path>
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-bold tracking-tight text-white">MoltLog</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amberochre/15 text-amberbright border border-amberochre/30">
+                PWA • Arachnid Care
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 truncate hidden sm:block">Tarantula, spider, scorpion &amp; arachnid molt &amp; growth ledger</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Unit Toggle, Backup/Restore, Settings -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- Unit Toggle (in / cm) -->
+          <div class="flex items-center bg-obsidian p-1 rounded-xl border border-slate-800" role="group" aria-label="Legspan unit toggle">
+            <button id="unit-in-btn" type="button" onclick="setUnit('in')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+              in
+            </button>
+            <button id="unit-cm-btn" type="button" onclick="setUnit('cm')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-amberochre text-obsidian">
+              cm
+            </button>
+          </div>
+
+          <!-- Backup & Export Menu Trigger -->
+          <button id="backup-btn" type="button" onclick="openBackupModal()" class="p-2.5 rounded-xl bg-slatecard hover:bg-slateelevated text-slate-300 hover:text-white border border-slate-800 transition-colors" title="Backup, Export &amp; Import">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </button>
+
+          <!-- Settings Page Trigger (PWA Status, GitHub ZIP & PWA Bundle) -->
+          <button id="open-settings-btn" type="button" onclick="openSettingsView()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slatecard hover:bg-slateelevated text-amberbright border border-slate-800 hover:border-amberochre/40 text-xs font-semibold transition-colors" title="Settings: PWA Ready, GitHub ZIP &amp; PWA ZIP Bundle">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span class="hidden sm:inline">Settings</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Non-intrusive Toast / Message Banner -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-6 space-y-3.5">
+
+      <!-- Tracker Dashboard View -->
+      <div id="tracker-main-view" class="space-y-3.5 hidden">
+
+      <!-- Section 1: Specimen Roster & Active Specimen Banner -->
+      <section aria-label="Specimen Roster" class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">Collection Roster</h1>
+            <p class="text-xs text-slate-400">Tap a specimen to switch focus, or add a new arachnid.</p>
+          </div>
+          <button type="button" onclick="openSpecimenModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amberochre hover:bg-amberbright text-obsidian text-xs font-semibold transition-colors shrink-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span>Add Specimen</span>
+          </button>
+        </div>
+
+        <!-- Specimen Cards Grid -->
+        <div id="specimen-roster-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+        <!-- Active Specimen Detail Banner -->
+        <div id="active-specimen-card" class="rounded-2xl bg-gradient-to-br from-charcoal via-charcoal to-slatecard/80 border border-slate-800/90 p-4 sm:p-5 shadow-lg">
+          <div class="text-center py-6 space-y-3">
+            <p class="text-sm text-slate-300 font-medium">No arachnid specimens in your roster yet.</p>
+            <button type="button" onclick="openSpecimenModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amberochre hover:bg-amberbright text-obsidian text-xs font-semibold transition-colors">
+              Add Your First Arachnid
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Key Summary Metrics -->
+      <section aria-label="Growth Summary Metrics">
+        <div id="metrics-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- Section 3: Interactive Growth Trajectory Chart -->
+      <section aria-label="Growth Trajectory Chart" class="rounded-2xl bg-charcoal border border-slate-800/90 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-white">Growth Trajectory</h2>
+            <p class="text-xs text-slate-400">Hover or tap measurement markers to inspect recorded legspan/size and weight over time.</p>
+          </div>
+          <div class="flex items-center gap-1 bg-obsidian p-1 rounded-xl border border-slate-800 self-start sm:self-auto text-xs">
+            <button id="chart-metric-both" type="button" onclick="setChartMetric('both')" class="px-2.5 py-1.5 rounded-lg font-medium transition-all bg-amberochre text-obsidian">Both</button>
+            <button id="chart-metric-dls" type="button" onclick="setChartMetric('dls')" class="px-2.5 py-1.5 rounded-lg font-medium transition-all text-slate-400 hover:text-white">Size / DLS</button>
+            <button id="chart-metric-weight" type="button" onclick="setChartMetric('weight')" class="px-2.5 py-1.5 rounded-lg font-medium transition-all text-slate-400 hover:text-white">Weight (g)</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amberbright inline-block"></span>
+            <span id="legend-dls-label">Size / Legspan (cm)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+            <span>Weight (g)</span>
+          </span>
+        </div>
+
+        <div id="growth-chart-wrapper" class="relative w-full overflow-x-auto flex justify-center"><p class="text-xs text-slate-400 py-10">Select or add a specimen to view growth trajectory.</p></div>
+        <div id="chart-tooltip" class="hidden fixed z-40 pointer-events-none bg-slateelevated border border-slate-700 rounded-xl px-3 py-2 text-xs shadow-xl max-w-[220px]"></div>
+      </section>
+
+      <!-- Section 4: Filterable Activity & Molt Timeline -->
+      <section aria-label="Activity and Molt Timeline" class="rounded-2xl bg-charcoal border border-slate-800/90 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-white">Molt, Feeding &amp; Care Timeline</h2>
+            <p class="text-xs text-slate-400">Chronological history for the active arachnid specimen.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div class="flex items-center bg-obsidian p-1 rounded-xl border border-slate-800 overflow-x-auto">
+              <button type="button" data-filter="all" onclick="setLogFilter('all')" class="log-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all bg-amberochre text-obsidian">All</button>
+              <button type="button" data-filter="molt" onclick="setLogFilter('molt')" class="log-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all text-slate-400 hover:text-white">Molts</button>
+              <button type="button" data-filter="feeding" onclick="setLogFilter('feeding')" class="log-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all text-slate-400 hover:text-white">Feeding &amp; Care</button>
+              <button type="button" data-filter="check" onclick="setLogFilter('check')" class="log-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all text-slate-400 hover:text-white">Checks</button>
+            </div>
+            <input id="log-search-input" type="search" oninput="setLogSearch(this.value)" placeholder="Search notes, prey, care..." class="bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none w-full sm:w-52">
+          </div>
+        </div>
+
+        <div id="timeline-list" class="space-y-3"><p class="text-xs text-slate-400">No specimen selected.</p></div>
+      </section>
+
+      <!-- Section 5: Arachnid Care Q&A Assistant -->
+      <section aria-label="Arachnid Care Q&amp;A Assistant" class="rounded-2xl bg-charcoal border border-slate-800/90 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-semibold text-white">Arachnid Care Q&amp;A</h2>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-amberochre/15 text-amberbright border border-amberochre/30 font-medium">Arachnids Only</span>
+            </div>
+            <p id="ai-assistant-subtitle" class="text-xs text-slate-400 mt-0.5">Focused strictly on tarantula, spider, scorpion, and other arachnid care, molting, and husbandry.</p>
+          </div>
+          <button type="button" onclick="clearAiChat()" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-obsidian hover:bg-slatecard text-slate-300 border border-slate-800 text-xs font-medium transition-colors">
+            Clear Chat
+          </button>
+        </div>
+
+        <!-- Suggested Arachnid Prompts -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="useSuggestedQuestion('How long after a molt should I wait before offering prey to my arachnid?')" class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-slatecard border border-slate-800 hover:border-amberochre/40 text-xs text-slate-300 transition-colors">
+            Post-molt feeding wait time
+          </button>
+          <button type="button" onclick="useSuggestedQuestion('What premolt or instar signs should I watch for with my active arachnid?')" class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-slatecard border border-slate-800 hover:border-amberochre/40 text-xs text-slate-300 transition-colors">
+            Premolt signs for active pet
+          </button>
+          <button type="button" onclick="useSuggestedQuestion('How should I manage moisture, substrate, and ventilation for this arachnid?')" class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-slatecard border border-slate-800 hover:border-amberochre/40 text-xs text-slate-300 transition-colors">
+            Moisture &amp; ventilation tips
+          </button>
+        </div>
+
+        <!-- Q&A Conversation History -->
+        <div id="ai-chat-messages" class="rounded-xl bg-obsidian/75 border border-slate-800/80 p-4 space-y-3 max-h-96 overflow-y-auto">
+            <div class="flex justify-start">
+              <div class="max-w-[88%] sm:max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed bg-charcoal border border-slate-800 text-slate-200">
+                Ask me anything about pet arachnids—tarantulas, true spiders, scorpions, whip scorpions/vinegaroons, or other arachnids—including molting, premolt signs, feeding, enclosure care, or notes from your selected specimen.
+              </div>
+            </div>
+          </div>
+
+        <!-- Question Form -->
+        <form id="ai-chat-form" onsubmit="handleAiQuestionSubmit(event)" class="flex flex-col sm:flex-row gap-2.5">
+          <input id="ai-question-input" type="text" required="" placeholder="Ask about tarantulas, true spiders, scorpions, whip scorpions, or your logged pet..." class="flex-1 bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition-colors">
+          <button id="ai-submit-btn" type="submit" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amberochre hover:bg-amberbright text-obsidian text-sm font-semibold transition-colors shrink-0">
+            <span>Ask Assistant</span>
+          </button>
+          <button type="submit" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amberochre hover:bg-amberbright text-obsidian text-sm font-semibold transition-colors shrink-0">
+            <span>Ask Assistant</span>
+          </button>
+        </form>
+      </section>
+      </div>
+
+      <!-- Dedicated Settings Page View (PWA Ready, GitHub ZIP & PWA ZIP Bundle) -->
+      <section id="settings-page-view" aria-label="App Settings" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-charcoal border border-slate-800/90 p-5 sm:p-6">
+          <div class="flex items-center gap-3">
+            <img id="settings-page-icon" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22192%22%20height%3D%22192%22%20viewBox%3D%220%200%20192%20192%22%3E%3Crect%20width%3D%22192%22%20height%3D%22192%22%20rx%3D%2242%22%20fill%3D%22%2312161d%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%22177%22%20height%3D%22177%22%20rx%3D%2236%22%20fill%3D%22none%22%20stroke%3D%22%23e08e26%22%20stroke-opacity%3D%220.45%22%20stroke-width%3D%224%22%2F%3E%3Cg%20transform%3D%22translate(30.72%2C%2030.72)%20scale(5.4400)%22%20fill%3D%22none%22%20stroke%3D%22%23f5a638%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2214%22%20rx%3D%223.2%22%20ry%3D%224.2%22%20fill%3D%22%23e08e26%22%20fill-opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228.5%22%20r%3D%222%22%2F%3E%3Cpath%20d%3D%22M9.5%2011L4%207.5L2.5%2012%22%2F%3E%3Cpath%20d%3D%22M14.5%2011L20%207.5L21.5%2012%22%2F%3E%3Cpath%20d%3D%22M9%2013.5L3%2013.5L1.5%2018.5%22%2F%3E%3Cpath%20d%3D%22M15%2013.5L21%2013.5L22.5%2018.5%22%2F%3E%3Cpath%20d%3D%22M9.5%2016L4.5%2018.5L4%2022%22%2F%3E%3Cpath%20d%3D%22M14.5%2016L19.5%2018.5L20%2022%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="MoltLog App Icon" class="w-12 h-12 rounded-xl border border-amberochre/40 shrink-0">
+            <div>
+              <h1 class="text-lg sm:text-xl font-bold text-white">MoltLog Settings</h1>
+              <p class="text-xs sm:text-sm text-slate-400">Manage PWA readiness, GitHub Pages ZIP download, PWA ZIP bundle, and unit preferences.</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeSettingsView()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slatecard hover:bg-slateelevated text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition-colors">
+            <span>Back to Collection</span>
+          </button>
+        </div>
+
+        <!-- PWA Ready Status & Install -->
+        <div class="rounded-2xl bg-charcoal border border-slate-800/90 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold text-white">PWA Ready &amp; Offline Status</h2>
+              <p class="text-xs text-slate-400">Live service worker, connection state, and mobile installation options.</p>
+            </div>
+            <span id="settings-pwa-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-amberochre/15 text-amberbright border border-amberochre/35">PWA Ready</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="rounded-xl bg-obsidian border border-slate-800 p-3.5">
+              <div class="text-slate-400 font-medium">Network Status</div>
+              <div id="settings-detail-online" class="text-sm font-semibold mt-1 text-emerald-400">Online (Sync &amp; Cache Active)</div>
+            </div>
+            <div class="rounded-xl bg-obsidian border border-slate-800 p-3.5">
+              <div class="text-slate-400 font-medium">Service Worker</div>
+              <div id="settings-detail-sw" class="text-sm font-semibold text-white mt-1">Limited (Blob SW blocked by host)</div>
+            </div>
+            <div class="rounded-xl bg-obsidian border border-slate-800 p-3.5">
+              <div class="text-slate-400 font-medium">Display Context</div>
+              <div id="settings-detail-mode" class="text-sm font-semibold text-white mt-1">Browser View</div>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-300 leading-relaxed">
+            <strong class="text-white">Android (Chrome):</strong> Use the install button below or open the <code class="text-amberbright">⋮</code> menu and tap <strong class="text-white">Install app</strong> / <strong class="text-white">Add to Home screen</strong>.
+            <strong class="text-white ml-1">iPhone / iPad (Safari):</strong> Tap <strong class="text-white">Share</strong> $\rightarrow$ <strong class="text-white">Add to Home Screen</strong>.
+          </p>
+
+          <button id="settings-install-trigger-btn" type="button" onclick="triggerPwaInstall()" class="hidden w-full sm:w-auto py-2.5 px-4 rounded-xl bg-amberochre hover:bg-amberbright text-obsidian text-xs font-semibold transition-colors">
+            Install MoltLog on This Device
+          </button>
+        </div>
+
+        <!-- Download GitHub ZIP & Download PWA ZIP Bundle -->
+        <div class="rounded-2xl bg-charcoal border border-slate-800/90 p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-white">GitHub ZIP &amp; PWA ZIP Bundle</h2>
+            <p class="text-xs text-slate-400">Download ready-to-upload packages containing <code class="text-slate-200">index.html</code>, <code class="text-slate-200">manifest.json</code>, <code class="text-slate-200">sw.js</code>, and SVG icons.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="downloadGitHubZipBundle()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amberochre hover:bg-amberbright text-obsidian text-xs sm:text-sm font-semibold transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download GitHub ZIP</span>
+            </button>
+            <button type="button" onclick="downloadPwaZipBundle()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-obsidian hover:bg-slatecard text-amberbright border border-amberochre/40 text-xs sm:text-sm font-semibold transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download PWA ZIP Bundle</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80 text-[11px]">
+            <span class="text-slate-400 mr-1">Individual files:</span>
+            <button type="button" onclick="downloadIndividualPwaFile('icon-192.svg')" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-slateelevated text-slate-200 border border-slate-700 font-medium transition-colors">icon-192.svg</button>
+            <button type="button" onclick="downloadIndividualPwaFile('icon-512.svg')" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-slateelevated text-slate-200 border border-slate-700 font-medium transition-colors">icon-512.svg</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-charcoal/60 py-5 mt-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <span>MoltLog — Saved locally in your browser via localStorage.</span>
+        <div class="flex items-center gap-3">
+          <span id="footer-pwa-status" class="text-slate-400">Online • Limited (Blob SW blocked by host)</span>
+          <button type="button" onclick="openSettingsView()" class="text-amberbright hover:underline font-medium">Open Settings</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADD / EDIT SPECIMEN                                          -->
+  <!-- ===================================================================== -->
+  <div id="specimen-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="specimen-modal-title">
+    <div class="bg-charcoal border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <h3 id="specimen-modal-title" class="text-lg font-semibold text-white">Add Arachnid Specimen</h3>
+        <button type="button" onclick="closeSpecimenModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slateelevated transition-colors" aria-label="Close modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="specimen-form" onsubmit="handleSpecimenSubmit(event)" class="mt-4 space-y-4">
+        <input type="hidden" id="specimen-edit-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="specimen-nickname" class="block text-xs font-medium text-slate-300 mb-1.5">Nickname *</label>
+            <input id="specimen-nickname" type="text" required="" placeholder="e.g., Ember, Stinger, Velvet" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none">
+          </div>
+          <div>
+            <label for="specimen-arachnid-group" class="block text-xs font-medium text-slate-300 mb-1.5">Arachnid Type *</label>
+            <select id="specimen-arachnid-group" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+              <option value="Tarantula">Tarantula</option>
+              <option value="True Spider">True Spider</option>
+              <option value="Scorpion">Scorpion</option>
+              <option value="Whip Scorpion / Vinegaroon">Whip Scorpion / Vinegaroon</option>
+              <option value="Other Arachnid">Other Arachnid (Amblypygid, Solifuge, etc.)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="specimen-sex" class="block text-xs font-medium text-slate-300 mb-1.5">Sex / Suspected Sex</label>
+            <select id="specimen-sex" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+              <option value="Unsexed (Instar/Juv)">Unsexed (Instar/Juv)</option>
+              <option value="Suspected Female">Suspected Female</option>
+              <option value="Confirmed Female">Confirmed Female</option>
+              <option value="Suspected Male">Suspected Male</option>
+              <option value="Mature Male">Mature Male</option>
+            </select>
+          </div>
+          <div>
+            <label for="specimen-guild" class="block text-xs font-medium text-slate-300 mb-1.5">Enclosure Setup Type</label>
+            <select id="specimen-guild" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+              <option value="Terrestrial">Terrestrial</option>
+              <option value="Arboreal">Arboreal</option>
+              <option value="Fossorial">Fossorial</option>
+              <option value="Semi-Arboreal / Web">Semi-Arboreal / Web</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="specimen-species" class="block text-xs font-medium text-slate-300 mb-1.5">Species (Scientific / Common) *</label>
+            <input id="specimen-species" type="text" required="" placeholder="e.g., Heterometrus spinifer, Phidippus regius, Brachypelma hamorii" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none">
+          </div>
+          <div>
+            <label for="specimen-acquired" class="block text-xs font-medium text-slate-300 mb-1.5">Acquired Date *</label>
+            <input id="specimen-acquired" type="date" required="" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label for="specimen-notes" class="block text-xs font-medium text-slate-300 mb-1.5">Temperament &amp; Enclosure Notes</label>
+          <textarea id="specimen-notes" rows="2" placeholder="Substrate depth, burrow/web/hide notes, temperament, UV or misting routine..." class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Specimen Photo Capture & Upload -->
+        <div class="rounded-xl bg-obsidian/90 border border-slate-800 p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="block text-xs font-medium text-slate-200">Specimen Photo</span>
+              <span class="text-[11px] text-slate-400">Take a live photo with your camera or choose an image file.</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleSpecimenCamera()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slatecard hover:bg-slateelevated text-amberbright border border-amberochre/35 text-xs font-medium transition-colors">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <span id="specimen-camera-toggle-label">Use Camera</span>
+              </button>
+              <label for="specimen-photo-file" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slatecard hover:bg-slateelevated text-slate-200 border border-slate-700 text-xs font-medium cursor-pointer transition-colors">
+                <span>Upload Photo</span>
+              </label>
+              <input id="specimen-photo-file" type="file" accept="image/*" capture="environment" onchange="handleSpecimenPhotoFile(event)" class="sr-only">
+            </div>
+          </div>
+
+          <!-- Live Camera Preview Box -->
+          <div id="specimen-camera-panel" class="hidden space-y-2.5 pt-1">
+            <div class="relative rounded-xl overflow-hidden bg-black border border-slate-800 aspect-video flex items-center justify-center">
+              <video id="specimen-camera-video" autoplay="" playsinline="" muted="" class="w-full h-full object-cover"></video>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" onclick="stopSpecimenCamera()" class="px-3 py-1.5 rounded-lg bg-slatecard hover:bg-slateelevated text-slate-300 text-xs font-medium transition-colors">Close Camera</button>
+              <button type="button" onclick="captureSpecimenPhotoFromCamera()" class="px-3.5 py-1.5 rounded-lg bg-amberochre hover:bg-amberbright text-obsidian text-xs font-semibold transition-colors">Snap Photo</button>
+            </div>
+          </div>
+
+          <!-- Photo Preview & Clear -->
+          <div id="specimen-photo-preview-row" class="hidden items-center justify-between gap-3 pt-1">
+            <div class="flex items-center gap-3 min-w-0">
+              <img id="specimen-photo-preview-img" src="" alt="Specimen preview" class="w-16 h-16 rounded-xl object-cover border border-amberochre/40 shrink-0 bg-charcoal">
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-white truncate">Photo ready for roster</p>
+                <p class="text-[11px] text-slate-400">Automatically resized for fast local saving.</p>
+              </div>
+            </div>
+            <button type="button" onclick="clearSpecimenPhoto()" class="px-2.5 py-1.5 rounded-lg text-xs text-terracotta hover:bg-terracotta/10 border border-terracotta/30 transition-colors shrink-0">
+              Remove Photo
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeSpecimenModal()" class="px-4 py-2 rounded-xl bg-slatecard hover:bg-slateelevated text-slate-300 text-sm font-medium transition-colors">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amberochre hover:bg-amberbright text-obsidian text-sm font-semibold transition-colors">Save Specimen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: LOG MOLT / FEEDING & CARE / CHECK ENTRY                      -->
+  <!-- ===================================================================== -->
+  <div id="log-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+    <div class="bg-charcoal border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div>
+          <h3 id="log-modal-title" class="text-lg font-semibold text-white">Log Arachnid Entry</h3>
+          <p id="log-modal-specimen-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeLogModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slateelevated transition-colors" aria-label="Close modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="log-form" onsubmit="handleLogSubmit(event)" class="mt-4 space-y-4">
+        <div class="grid grid-cols-3 gap-2 bg-obsidian p-1 rounded-xl border border-slate-800">
+          <button id="type-tab-molt" type="button" onclick="switchLogFormType('molt')" class="py-2 px-2 rounded-lg text-xs font-semibold transition-all">Molt</button>
+          <button id="type-tab-feeding" type="button" onclick="switchLogFormType('feeding')" class="py-2 px-2 rounded-lg text-xs font-semibold transition-all">Feeding &amp; Care</button>
+          <button id="type-tab-check" type="button" onclick="switchLogFormType('check')" class="py-2 px-2 rounded-lg text-xs font-semibold transition-all">Size Check</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="log-date" class="block text-xs font-medium text-slate-300 mb-1.5">Date *</label>
+            <input id="log-date" type="date" required="" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+          </div>
+          <div>
+            <label for="log-weight" class="block text-xs font-medium text-slate-300 mb-1.5">Weight (g)</label>
+            <input id="log-weight" type="number" step="0.1" min="0" placeholder="Optional" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none">
+          </div>
+        </div>
+
+        <div id="molt-fields" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label id="log-dls-label" for="log-dls" class="block text-xs font-medium text-slate-300 mb-1.5">New Legspan / Size (cm) *</label>
+              <input id="log-dls" type="number" step="0.01" min="0.01" placeholder="e.g., 3.85" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none">
+            </div>
+            <div>
+              <label for="log-sex-check" class="block text-xs font-medium text-slate-300 mb-1.5">Sexing Update (Optional)</label>
+              <select id="log-sex-check" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                <option value="">Keep current</option>
+                <option value="Suspected Female">Suspected Female</option>
+                <option value="Confirmed Female">Confirmed Female</option>
+                <option value="Suspected Male">Suspected Male</option>
+                <option value="Mature Male">Mature Male</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="feeding-fields" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="log-prey" class="block text-xs font-medium text-slate-300 mb-1.5">Prey Item</label>
+              <input id="log-prey" type="text" placeholder="e.g., Dubia roach, cricket" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none">
+            </div>
+            <div>
+              <label for="log-prey-response" class="block text-xs font-medium text-slate-300 mb-1.5">Prey Response</label>
+              <select id="log-prey-response" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                <option value="Accepted">Accepted</option>
+                <option value="Refused">Refused</option>
+                <option value="Pre-killed / Scavenged">Pre-killed / Scavenged</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="log-temp" class="block text-xs font-medium text-slate-300 mb-1.5">Temp</label>
+              <input id="log-temp" type="text" placeholder="e.g., 75°F" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none">
+            </div>
+            <div>
+              <label for="log-humidity" class="block text-xs font-medium text-slate-300 mb-1.5">Humidity</label>
+              <input id="log-humidity" type="text" placeholder="e.g., 60%" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none">
+            </div>
+            <div>
+              <label for="log-care-action" class="block text-xs font-medium text-slate-300 mb-1.5">Care Action</label>
+              <input id="log-care-action" type="text" placeholder="Water dish, mist" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none">
+            </div>
+          </div>
+        </div>
+
+        <div id="check-fields" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label id="log-check-dls-label" for="log-check-dls" class="block text-xs font-medium text-slate-300 mb-1.5">Measured Legspan / Size (cm)</label>
+              <input id="log-check-dls" type="number" step="0.01" min="0.01" placeholder="Optional" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none">
+            </div>
+            <div>
+              <label for="log-abdomen-state" class="block text-xs font-medium text-slate-300 mb-1.5">Abdomen / Premolt State</label>
+              <select id="log-abdomen-state" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                <option value="Normal">Normal</option>
+                <option value="Plump / Premolt Signs">Plump / Premolt Signs</option>
+                <option value="Dark / Shiny Cuticle">Dark / Shiny Cuticle</option>
+                <option value="Underweight / Dehydrated">Underweight / Dehydrated</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="log-notes" class="block text-xs font-medium text-slate-300 mb-1.5">Notes</label>
+          <textarea id="log-notes" rows="2" placeholder="Molt duration, behavior, web/burrow activity, or care notes..." class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeLogModal()" class="px-4 py-2 rounded-xl bg-slatecard hover:bg-slateelevated text-slate-300 text-sm font-medium transition-colors">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amberochre hover:bg-amberbright text-obsidian text-sm font-semibold transition-colors">Save Log Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: BACKUP, EXPORT & IMPORT                                      -->
+  <!-- ===================================================================== -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+    <div class="bg-charcoal border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-auto space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 id="backup-modal-title" class="text-lg font-semibold text-white">Backup, Export &amp; Import</h3>
+        <button type="button" onclick="closeBackupModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slateelevated transition-colors" aria-label="Close modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Export Actions -->
+      <div class="space-y-2.5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Export Your Data</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" onclick="exportJSON()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slatecard hover:bg-slateelevated border border-slate-700 text-sm font-medium text-white transition-colors">
+            <svg class="w-4 h-4 text-amberbright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download JSON Backup</span>
+          </button>
+          <button type="button" onclick="exportCSV()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slatecard hover:bg-slateelevated border border-slate-700 text-sm font-medium text-white transition-colors">
+            <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>Export Logs (CSV)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Import JSON -->
+      <div class="space-y-2.5 pt-2 border-t border-slate-800">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Restore from JSON Backup</p>
+        <p class="text-xs text-slate-400">Paste a MoltLog JSON export below or upload a `.json` file to restore specimens and logs.</p>
+        <input id="import-file-input" type="file" accept=".json,application/json" onchange="handleImportFile(event)" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amberochre/20 file:text-amberbright hover:file:bg-amberochre/30 cursor-pointer">
+        <textarea id="import-json-textarea" rows="4" placeholder="{&quot;specimens&quot;: [...], &quot;entries&quot;: [...]}" class="w-full bg-obsidian border border-slate-800 focus:border-amberochre rounded-xl p-3 text-xs font-mono text-slate-200 placeholder-slate-600 outline-none resize-none"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="resetToSampleData()" class="px-3 py-2 rounded-xl text-xs font-medium text-terracotta hover:bg-terracotta/10 border border-terracotta/30 transition-colors">Reset Sample Data</button>
+          <button type="button" onclick="importJSONFromTextarea()" class="px-4 py-2 rounded-xl bg-amberochre hover:bg-amberbright text-obsidian text-xs font-semibold transition-colors">Import Backup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: IN-APP CONFIRMATION DIALOG (NO WINDOW.CONFIRM)              -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
+    <div class="bg-charcoal border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h3 id="confirm-modal-title" class="text-base font-semibold text-white">Confirm Action</h3>
+      <p id="confirm-modal-message" class="text-sm text-slate-300"></p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-xl bg-slatecard hover:bg-slateelevated text-slate-300 text-xs font-medium transition-colors">Cancel</button>
+        <button id="confirm-modal-ok-btn" type="button" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-red-500 text-white text-xs font-semibold transition-colors">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * MoltLog State Management & Persistence
+     * All legspan (DLS) values are stored canonically in inches (in) internally,
+     * and converted cleanly to centimeters (cm) when unit === 'cm'.
+     */
+    const STORAGE_KEY = 'moltlog_v1_data';
+    const INCH_TO_CM = 2.54;
+
+    // Empty initial state so users start with their own arachnid collection
+    function createInitialData() {
+      return {
+        unit: 'in',
+        chartMetric: 'both',
+        activeSpecimenId: null,
+        specimens: [],
+        entries: []
+      };
+    }
+
+    // Load & persist state safely with try/catch
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = createInitialData();
+          saveState(initial);
+          return initial;
+        }
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.specimens) || !Array.isArray(parsed.entries)) {
+          throw new Error('Malformed state structure');
+        }
+        return {
+          unit: parsed.unit === 'cm' ? 'cm' : 'in',
+          chartMetric: ['both', 'dls', 'weight'].includes(parsed.chartMetric) ? parsed.chartMetric : 'both',
+          activeSpecimenId: parsed.activeSpecimenId || (parsed.specimens[0]?.id ?? null),
+          specimens: parsed.specimens,
+          entries: parsed.entries
+        };
+      } catch (err) {
+        console.error('Failed to load state from localStorage:', err);
+        const fallback = createInitialData();
+        saveState(fallback);
+        return fallback;
+      }
+    }
+
+    function saveState(nextState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      } catch (err) {
+        console.error('Failed to save state to localStorage:', err);
+        showToast('Could not save changes to browser storage.', 'error');
+      }
+    }
+
+    let state = loadState();
+    let logFilter = 'all';
+    let logSearch = '';
+    let currentLogFormType = 'molt';
+    let pendingConfirmCallback = null;
+    let draftSpecimenPhotoDataUrl = '';
+    let specimenCameraStream = null;
+    // ARACHNID-ONLY Q&A ASSISTANT (GEMINI API + SPECIMEN CONTEXT)
+    // =====================================================================
+    const aiChatHistory = [
+      {
+        role: 'assistant',
+        text: 'Ask me anything about pet arachnids—tarantulas, true spiders, scorpions, whip scorpions/vinegaroons, or other arachnids—including molting, premolt signs, feeding, enclosure care, or notes from your selected specimen.'
+      }
+    ];
+    let isAiRequestInFlight = false;
+
+    function updateAiAssistantSubtitle() {
+      const sub = document.getElementById('ai-assistant-subtitle');
+      if (!sub) return;
+      const active = getActiveSpecimen();
+      if (active) {
+        const groupLabel = active.arachnidGroup ? `${active.arachnidGroup} • ` : '';
+        sub.textContent = `Focused strictly on arachnid care • Context loaded for ${active.nickname} (${groupLabel}${active.species}).`;
+      } else {
+        sub.textContent = 'Focused strictly on tarantula, spider, scorpion, and other arachnid care, molting, and husbandry.';
+      }
+    }
+
+    function buildActiveSpecimenContextSummary() {
+      const active = getActiveSpecimen();
+      if (!active) return 'No active arachnid specimen is currently selected.';
+
+      const entries = getSpecimenEntriesSorted(active.id);
+      const molts = entries.filter((e) => e.type === 'molt');
+      const latestMolt = molts.length ? molts[molts.length - 1] : null;
+      const latestDls = entries.slice().reverse().find((e) => typeof e.dlsIn === 'number');
+      const latestWeight = entries.slice().reverse().find((e) => typeof e.weightGrams === 'number');
+      const recentNotes = entries
+        .slice(-4)
+        .map((e) => `[${e.date} ${e.type}] ${e.preyResponse ? 'Prey: ' + e.preyResponse + '. ' : ''}${e.notes || ''}`.trim())
+        .join(' | ');
+
+      return [
+        `Nickname: ${active.nickname}`,
+        `Arachnid Type: ${active.arachnidGroup || 'Arachnid'}`,
+        `Species: ${active.species}`,
+        `Setup Type: ${active.guild || 'Terrestrial'}`,
+        `Sex: ${active.sex || 'Unsexed'}`,
+        `Acquired: ${active.acquiredDate || 'Unknown'}`,
+        `Total Molts Logged: ${molts.length}`,
+        `Last Molt Date: ${latestMolt ? latestMolt.date : 'None logged'}`,
+        `Latest Size / Legspan / Length: ${latestDls ? formatLegspan(latestDls.dlsIn) : 'Unknown'}`,
+        `Latest Weight: ${latestWeight ? Number(latestWeight.weightGrams).toFixed(1) + ' g' : 'Unknown'}`,
+        `Recent Log Notes: ${recentNotes || 'None'}`
+      ].join('\n');
+    }
+
+    function getOfflineArachnidGuidance(questionText) {
+      const q = questionText.toLowerCase();
+      if (q.includes('molt') || q.includes('fang') || q.includes('hard') || q.includes('instar')) {
+        return 'After molting, arachnids have soft newly formed exoskeletons and delicate mouthparts/appendages. Avoid offering live prey right away—smaller instars often harden in a few days, while larger spiders, scorpions, and tarantulas usually take longer. Keep clean water available (without drowning hazards) and leave the specimen undisturbed.';
+      }
+      if (q.includes('premolt') || q.includes('refus') || q.includes('fast') || q.includes('eat') || q.includes('feed')) {
+        return 'Refusing prey, hiding or sealing off a burrow/web/retreat, and changes in abdomen/opisthosoma fullness or cuticle sheen are common premolt or fasting cues. Keep hydration steady and remove uneaten live prey promptly so it cannot stress or injure the arachnid.';
+      }
+      if (q.includes('humid') || q.includes('moisture') || q.includes('vent') || q.includes('water') || q.includes('enclosure') || q.includes('scorpion') || q.includes('spider')) {
+        return 'Tailor moisture, substrate depth, and ventilation to your specific arachnid species and setup: burrowing scorpions and fossorials need deeper substrate with appropriate moisture gradients, arboreal and web spiders need proper ventilation and hydration without stagnation, and all enclosures need safe water access.';
+      }
+      return 'I can only answer questions about tarantulas, true spiders, scorpions, whip scorpions/vinegaroons, and other pet arachnids and their care. You are currently offline—reconnect for full AI answers or review your logged molts and feeding entries.';
+    }
+
+    function renderAiChat() {
+      const container = document.getElementById('ai-chat-messages');
+      if (!container) return;
+
+      container.innerHTML = aiChatHistory
+        .map((msg) => {
+          const isUser = msg.role === 'user';
+          return `
+            <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[88%] sm:max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
+                isUser
+                  ? 'bg-amberochre text-obsidian font-medium'
+                  : 'bg-charcoal border border-slate-800 text-slate-200'
+              }">
+                ${escapeHtml(msg.text).replace(/\n/g, '<br />')}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      if (isAiRequestInFlight) {
+        container.innerHTML += `
+          <div class="flex justify-start">
+            <div class="rounded-2xl px-3.5 py-2.5 text-xs bg-charcoal border border-slate-800 text-amberbright">
+              Thinking about your tarantula question…
+            </div>
+          </div>
+        `;
+      }
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function useSuggestedQuestion(text) {
+      const input = document.getElementById('ai-question-input');
+      if (!input) return;
+      input.value = text;
+      input.focus();
+    }
+        if (isAiRequestInFlight) {
+          container.innerHTML += `
+            <div class="flex justify-start">
+              <div class="rounded-2xl px-3.5 py-2.5 text-xs bg-charcoal border border-slate-800 text-amberbright">
+                Thinking about your arachnid question…
+              </div>
+            </div>
+          `;
+        }
+    function clearAiChat() {
+      aiChatHistory.splice(
+        0,
+        aiChatHistory.length,
+        {
+          role: 'assistant',
+          text: 'Chat cleared. Ask me any question about tarantulas, true spiders, scorpions, whip scorpions, or other pet arachnids and their care.'
+        }
+      );
+      renderAiChat();
+    }
+
+    async function callGeminiArachnidAssistant(question) {
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const systemInstruction = [
+        'You are MoltLog Care Assistant, an AI whose SOLE purpose is answering questions about arachnids—including tarantulas, true spiders (Araneae), scorpions (Scorpiones), whip scorpions / vinegaroons (Thelyphonida), tailless whip scorpions / amblypygids, solifuges, and other pet arachnids—and their husbandry, molting, instars, premolt, feeding, enclosure setup, handling safety, and the user\'s logged arachnid records.',
+        'STRICT TOPIC BOUNDARY: If the user asks about anything unrelated to arachnids or their pet arachnid care, politely decline and state that you only answer questions about arachnids and pet arachnid care.',
+        'Provide clear, practical, keeper-friendly answers tailored to the specific arachnid group when relevant, and include brief safety notes when appropriate (such as live prey hazards, venom/sting/urticating hair/spray caution, or post-molt hardening). Do not give veterinary medical diagnoses; recommend consulting an exotic vet if illness or injury is suspected.',
+        'Active Specimen Context:\n' + buildActiveSpecimenContextSummary()
+      ].join('\n\n');
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: systemInstruction }]
+        },
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: question }]
+          }
+        ]
+      };
+
+      let delayMs = 1000;
+      const maxAttempts = 3;
+
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            if ((response.status === 429 || response.status >= 500) && attempt < maxAttempts) {
+              await new Promise((resolve) => setTimeout(resolve, delayMs));
+              delayMs *= 2;
+              continue;
+            }
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const answerText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (!answerText) {
+            throw new Error('Empty model response');
+          }
+          return answerText;
+        } catch (err) {
+          if (attempt < maxAttempts && navigator.onLine) {
+            await new Promise((resolve) => setTimeout(resolve, delayMs));
+            delayMs *= 2;
+            continue;
+          }
+          if (!navigator.onLine) {
+            return getOfflineTarantulaGuidance(question);
+          }
+          throw err;
+        }
+      }
+
+      return getOfflineTarantulaGuidance(question);
+    }
+
+    async function handleAiQuestionSubmit(event) {
+      event.preventDefault();
+      if (isAiRequestInFlight) return;
+
+      const input = document.getElementById('ai-question-input');
+      const submitBtn = document.getElementById('ai-submit-btn');
+      const question = (input?.value || '').trim();
+      if (!question) return;
+
+      aiChatHistory.push({ role: 'user', text: question });
+      input.value = '';
+      isAiRequestInFlight = true;
+      if (submitBtn) submitBtn.disabled = true;
+      renderAiChat();
+
+      try {
+        const reply = await callGeminiArachnidAssistant(question);
+        aiChatHistory.push({ role: 'assistant', text: reply });
+      } catch (err) {
+        console.error('Arachnid Q&A request failed:', err);
+        aiChatHistory.push({
+          role: 'assistant',
+          text: getOfflineArachnidGuidance(question)
+        });
+        showToast('Could not reach AI service; showed local arachnid care guidance.', 'info');
+      } finally {
+        isAiRequestInFlight = false;
+        if (submitBtn) submitBtn.disabled = false;
+        renderAiChat();
+      }
+    }
+
+    // =====================================================================
+    // DYNAMIC WEB APP MANIFEST, HOME-SCREEN ICONS, ZIP BUNDLE & SERVICE WORKER
+    // =====================================================================
+    let deferredInstallPrompt = null;
+    let serviceWorkerStatusText = 'Checking…';
+    let manifestBlobUrl = null;
+    let serviceWorkerBlobUrl = null;
+
+    function createMoltLogIconSvgMarkup(size) {
+      const rxOuter = Math.round(size * 0.22);
+      const inset = Math.round(size * 0.04);
+      const span = Math.round(size * 0.92);
+      const rxInner = Math.round(size * 0.19);
+      const strokeW = Math.max(2, Math.round(size * 0.02));
+      const translate = (size * 0.16).toFixed(2);
+      const scale = ((size * 0.68) / 24).toFixed(4);
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" rx="${rxOuter}" fill="#12161d"/><rect x="${inset}" y="${inset}" width="${span}" height="${span}" rx="${rxInner}" fill="none" stroke="#e08e26" stroke-opacity="0.45" stroke-width="${strokeW}"/><g transform="translate(${translate}, ${translate}) scale(${scale})" fill="none" stroke="#f5a638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="14" rx="3.2" ry="4.2" fill="#e08e26" fill-opacity="0.28"/><circle cx="12" cy="8.5" r="2"/><path d="M9.5 11L4 7.5L2.5 12"/><path d="M14.5 11L20 7.5L21.5 12"/><path d="M9 13.5L3 13.5L1.5 18.5"/><path d="M15 13.5L21 13.5L22.5 18.5"/><path d="M9.5 16L4.5 18.5L4 22"/><path d="M14.5 16L19.5 18.5L20 22"/></g></svg>`;
+    }
+
+    function createMoltLogIconSvgDataUri(size) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(createMoltLogIconSvgMarkup(size));
+    }
+
+    function getStandaloneManifestObject() {
+      return {
+        name: 'MoltLog — Tarantula Growth & Husbandry Tracker',
+        short_name: 'MoltLog',
+        description: 'Offline-capable tarantula molt cycle, legspan (DLS), weight, and husbandry tracker.',
+        start_url: './index.html',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait-primary',
+        background_color: '#0b0e12',
+        theme_color: '#12161d',
+        icons: [
+          {
+            src: './icon-192.svg',
+            sizes: '192x192',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          },
+          {
+            src: './icon-512.svg',
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+    }
+
+    function getStandaloneServiceWorkerCode() {
+      return `const CACHE_NAME = 'moltlog-pwa-v1';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.svg',
+  './icon-512.svg'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(APP_SHELL).catch(() => Promise.resolve())
+    ).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.protocol !== 'http:' && requestUrl.protocol !== 'https:') return;
+
+  event.respondWith(
+    caches.match(event.request).then((cachedResponse) => {
+      const networkPromise = fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return networkResponse;
+        })
+        .catch(() => cachedResponse);
+
+      return cachedResponse || networkPromise;
+    })
+  );
+});
+`;
+    }
+
+    function populatePwaCodeBlocks() {
+      const manifestBlock = document.getElementById('manifest-code-block');
+      const swBlock = document.getElementById('sw-code-block');
+      if (manifestBlock) {
+        manifestBlock.textContent = JSON.stringify(getStandaloneManifestObject(), null, 2);
+      }
+      if (swBlock) {
+        swBlock.textContent = getStandaloneServiceWorkerCode();
+      }
+    }
+
+    function copyPwaCodeBlock(elementId, label) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.textContent || '';
+
+      try {
+        const tempTextarea = document.createElement('textarea');
+        tempTextarea.value = text;
+        tempTextarea.setAttribute('readonly', '');
+        tempTextarea.style.position = 'fixed';
+        tempTextarea.style.left = '-9999px';
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(tempTextarea);
+
+        if (ok) {
+          showToast(`Copied ${label} to clipboard.`, 'success');
+          return;
+        }
+      } catch (err) {
+        console.warn('execCommand copy fallback failed:', err);
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast(`Copied ${label} to clipboard.`, 'success'))
+          .catch(() => showToast(`Could not copy ${label}. Select and copy manually.`, 'error'));
+      } else {
+        showToast(`Could not copy ${label}. Select and copy manually.`, 'error');
+      }
+    }
+
+    // Standard CRC32 table & helper for generating a real downloadable ZIP archive
+    const CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        }
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32Bytes(uint8Array) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < uint8Array.length; i++) {
+        crc = CRC32_TABLE[(crc ^ uint8Array[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZipArchiveBlob(files) {
+      const encoder = new TextEncoder();
+      const localChunks = [];
+      const centralChunks = [];
+      let offset = 0;
+
+      for (const file of files) {
+        const nameBytes = encoder.encode(file.name);
+        const dataBytes = typeof file.content === 'string' ? encoder.encode(file.content) : file.content;
+        const crc = crc32Bytes(dataBytes);
+        const size = dataBytes.length;
+
+        // Local file header (30 bytes + name)
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true); // version needed (2.0)
+        lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+        lv.setUint16(8, 0, true); // compression method: 0 (STORE)
+        lv.setUint16(10, 0, true); // mod time
+        lv.setUint16(12, 0x0021, true); // mod date (1980-01-01)
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true); // extra field length
+        localHeader.set(nameBytes, 30);
+
+        localChunks.push(localHeader, dataBytes);
+
+        // Central directory header (46 bytes + name)
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true); // version made by
+        cv.setUint16(6, 20, true); // version needed
+        cv.setUint16(8, 0x0800, true); // UTF-8 flag
+        cv.setUint16(10, 0, true); // STORE
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x0021, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true); // extra len
+        cv.setUint16(32, 0, true); // comment len
+        cv.setUint16(34, 0, true); // disk start
+        cv.setUint16(36, 0, true); // internal attrs
+        cv.setUint32(38, 0, true); // external attrs
+        cv.setUint32(42, offset, true); // relative offset of local header
+        centralHeader.set(nameBytes, 46);
+
+        centralChunks.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      }
+
+      const centralDirSize = centralChunks.reduce((acc, chunk) => acc + chunk.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralDirSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localChunks, ...centralChunks, eocd], { type: 'application/zip' });
+    }
+
+    function getStandaloneHtmlSource() {
+      const docClone = document.documentElement.cloneNode(true);
+      const manifestLink = docClone.querySelector('#dynamic-manifest-link');
+      const appleIconLink = docClone.querySelector('#dynamic-apple-icon');
+      const modalIconImg = docClone.querySelector('#pwa-modal-icon');
+      if (manifestLink) manifestLink.setAttribute('href', './manifest.json');
+      if (appleIconLink) appleIconLink.setAttribute('href', './icon-192.svg');
+      if (modalIconImg) modalIconImg.setAttribute('src', './icon-192.svg');
+      return '<!DOCTYPE html>\n' + docClone.outerHTML;
+    }
+
+    function getPwaAssetMap() {
+      return {
+        'index.html': {
+          content: getStandaloneHtmlSource(),
+          mime: 'text/html;charset=utf-8;'
+        },
+        'manifest.json': {
+          content: JSON.stringify(getStandaloneManifestObject(), null, 2),
+          mime: 'application/manifest+json;charset=utf-8;'
+        },
+        'sw.js': {
+          content: getStandaloneServiceWorkerCode(),
+          mime: 'application/javascript;charset=utf-8;'
+        },
+        'icon-192.svg': {
+          content: createMoltLogIconSvgMarkup(192),
+          mime: 'image/svg+xml;charset=utf-8;'
+        },
+        'icon-512.svg': {
+          content: createMoltLogIconSvgMarkup(512),
+          mime: 'image/svg+xml;charset=utf-8;'
+        }
+      };
+    }
+
+    function downloadIndividualPwaFile(filename) {
+      const assets = getPwaAssetMap();
+      const asset = assets[filename];
+      if (!asset) return;
+      triggerFileDownload(filename, asset.content, asset.mime);
+      showToast(`Downloaded ${filename}.`, 'success');
+    }
+
+    function buildMoltLogZipFile(folderPrefix, labelText) {
+      const assets = getPwaAssetMap();
+      const readmeText = [
+        'MoltLog — Progressive Web App (PWA) Package',
+        '==============================================',
+        'Files included:',
+        '- index.html     : Complete MoltLog arachnid growth & husbandry app',
+        '- manifest.json  : Web App Manifest for standalone mobile install',
+        '- sw.js          : Offline Service Worker caching app shell & assets',
+        '- icon-192.svg   : 192x192 home-screen icon',
+        '- icon-512.svg   : 512x512 home-screen icon',
+        '',
+        'Hosting over HTTPS (GitHub Pages):',
+        '1. Extract this ZIP into a folder.',
+        '2. Upload all files to your GitHub repository root and enable GitHub Pages.',
+        '3. Open the HTTPS URL on your phone:',
+        '   - Android (Chrome): Menu -> Install app / Add to Home screen',
+        '   - iOS (Safari): Share -> Add to Home Screen'
+      ].join('\n');
+
+      const zipBlob = buildZipArchiveBlob([
+        { name: `${folderPrefix}/index.html`, content: assets['index.html'].content },
+        { name: `${folderPrefix}/manifest.json`, content: assets['manifest.json'].content },
+        { name: `${folderPrefix}/sw.js`, content: assets['sw.js'].content },
+        { name: `${folderPrefix}/icon-192.svg`, content: assets['icon-192.svg'].content },
+        { name: `${folderPrefix}/icon-512.svg`, content: assets['icon-512.svg'].content },
+        { name: `${folderPrefix}/README.txt`, content: readmeText }
+      ]);
+
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${folderPrefix}-${todayISO()}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${labelText}!`, 'success');
+    }
+
+    function downloadGitHubZipBundle() {
+      try {
+        buildMoltLogZipFile('moltlog-github-pages', 'GitHub ZIP');
+      } catch (err) {
+        console.error('GitHub ZIP generation failed:', err);
+        showToast('Could not generate GitHub ZIP bundle in this browser.', 'error');
+      }
+    }
+
+    function downloadPwaZipBundle() {
+      try {
+        buildMoltLogZipFile('moltlog-pwa-bundle', 'PWA ZIP bundle');
+      } catch (err) {
+        console.error('ZIP generation failed:', err);
+        showToast('Could not generate ZIP bundle in this browser.', 'error');
+      }
+    }
+
+    function initDynamicManifestAndIcons() {
+      try {
+        const icon192 = createMoltLogIconSvgDataUri(192);
+        const icon512 = createMoltLogIconSvgDataUri(512);
+
+        const appleIconLink = document.getElementById('dynamic-apple-icon');
+        if (appleIconLink) appleIconLink.href = icon192;
+
+        const settingsPageIcon = document.getElementById('settings-page-icon');
+        if (settingsPageIcon) settingsPageIcon.src = icon192;
+
+        const manifestObj = {
+          name: 'MoltLog',
+          short_name: 'MoltLog',
+          description: 'Offline tarantula growth, molt cycle, and husbandry tracker.',
+          start_url: window.location.href,
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#0b0e12',
+          theme_color: '#12161d',
+          icons: [
+            {
+              src: icon192,
+              sizes: '192x192',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            },
+            {
+              src: icon512,
+              sizes: '512x512',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+
+        if (manifestBlobUrl) {
+          URL.revokeObjectURL(manifestBlobUrl);
+        }
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        manifestBlobUrl = URL.createObjectURL(manifestBlob);
+
+        const manifestLink = document.getElementById('dynamic-manifest-link');
+        if (manifestLink) {
+          manifestLink.href = manifestBlobUrl;
+        }
+        populatePwaCodeBlocks();
+      } catch (err) {
+        console.error('Failed to generate dynamic Web App Manifest:', err);
+      }
+    }
+
+    function registerOfflineServiceWorker() {
+      if (!('serviceWorker' in navigator)) {
+        serviceWorkerStatusText = 'Service Workers unsupported in browser';
+        updatePwaStatusUI();
+        return;
+      }
+
+      const isSecureContextOrLocalhost =
+        window.isSecureContext ||
+        ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+
+      if (!isSecureContextOrLocalhost) {
+        serviceWorkerStatusText = 'HTTPS required for Service Worker';
+        updatePwaStatusUI();
+        return;
+      }
+
+      // Inline Service Worker script caching app shell & runtime assets
+      const swCode = `
+        const CACHE_NAME = 'moltlog-shell-v1';
+        const SHELL_URLS = [
+          self.registration.scope
+        ];
+
+        self.addEventListener('install', (event) => {
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => {
+              return cache.addAll(SHELL_URLS).catch(() => Promise.resolve());
+            }).then(() => self.skipWaiting())
+          );
+        });
+
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(
+            caches.keys().then((keys) =>
+              Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+            ).then(() => self.clients.claim())
+          );
+        });
+
+        self.addEventListener('fetch', (event) => {
+          if (event.request.method !== 'GET') return;
+          const url = new URL(event.request.url);
+          if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+          event.respondWith(
+            caches.match(event.request).then((cachedResponse) => {
+              const networkFetch = fetch(event.request)
+                .then((networkResponse) => {
+                  if (networkResponse && networkResponse.status === 200 && networkResponse.type !== 'opaque') {
+                    const clone = networkResponse.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                  } else if (networkResponse && networkResponse.status === 200) {
+                    const clone = networkResponse.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                  }
+                  return networkResponse;
+                })
+                .catch(() => cachedResponse);
+
+              return cachedResponse || networkFetch;
+            })
+          );
+        });
+      `;
+
+      try {
+        if (serviceWorkerBlobUrl) {
+          URL.revokeObjectURL(serviceWorkerBlobUrl);
+        }
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        serviceWorkerBlobUrl = URL.createObjectURL(swBlob);
+
+        navigator.serviceWorker
+          .register(serviceWorkerBlobUrl, { scope: './' })
+          .then((reg) => {
+            // Also cache current HTML document explicitly if fetched over HTTP/HTTPS
+            if (caches && ['http:', 'https:'].includes(window.location.protocol)) {
+              caches.open('moltlog-shell-v1').then((cache) => {
+                cache.add(window.location.href).catch(() => {});
+              });
+            }
+            serviceWorkerStatusText = reg.active ? 'Active (Offline Ready)' : 'Registered & Caching';
+            updatePwaStatusUI();
+          })
+          .catch((err) => {
+            console.warn('Service Worker registration note:', err);
+            serviceWorkerStatusText = 'Limited (Blob SW blocked by host)';
+            updatePwaStatusUI();
+          });
+      } catch (err) {
+        console.error('Service Worker setup error:', err);
+        serviceWorkerStatusText = 'Unavailable';
+        updatePwaStatusUI();
+      }
+    }
+
+    function isStandaloneDisplay() {
+      return (
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function updatePwaStatusUI() {
+      const online = navigator.onLine;
+      const standalone = isStandaloneDisplay();
+      const footerStatus = document.getElementById('footer-pwa-status');
+      const settingsBadge = document.getElementById('settings-pwa-badge');
+      const detailOnline = document.getElementById('settings-detail-online');
+      const detailSw = document.getElementById('settings-detail-sw');
+      const detailMode = document.getElementById('settings-detail-mode');
+      const installBtn = document.getElementById('settings-install-trigger-btn');
+
+      if (footerStatus) {
+        footerStatus.textContent = `${online ? 'Online' : 'Offline'} • ${serviceWorkerStatusText}`;
+      }
+      if (settingsBadge) {
+        settingsBadge.textContent = !online ? 'Offline Mode' : deferredInstallPrompt ? 'Install Available' : 'PWA Ready';
+      }
+      if (detailOnline) {
+        detailOnline.textContent = online ? 'Online (Sync & Cache Active)' : 'Offline (Reading Local Cache)';
+        detailOnline.className = `text-sm font-semibold mt-1 ${online ? 'text-emerald-400' : 'text-amberbright'}`;
+      }
+      if (detailSw) {
+        detailSw.textContent = serviceWorkerStatusText;
+      }
+      if (detailMode) {
+        detailMode.textContent = standalone ? 'Installed Standalone' : 'Browser View';
+      }
+      if (installBtn) {
+        installBtn.classList.toggle('hidden', !deferredInstallPrompt || standalone);
+      }
+    }
+
+    function openSettingsView() {
+      populatePwaCodeBlocks();
+      updatePwaStatusUI();
+      const trackerView = document.getElementById('tracker-main-view');
+      const settingsView = document.getElementById('settings-page-view');
+      if (trackerView) trackerView.classList.add('hidden');
+      if (settingsView) settingsView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeSettingsView() {
+      const trackerView = document.getElementById('tracker-main-view');
+      const settingsView = document.getElementById('settings-page-view');
+      if (settingsView) settingsView.classList.add('hidden');
+      if (trackerView) trackerView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) {
+        showToast('Use your browser menu to Add to Home Screen.', 'info');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const choiceResult = await deferredInstallPrompt.userChoice;
+      if (choiceResult?.outcome === 'accepted') {
+        showToast('MoltLog installation started!', 'success');
+      }
+      deferredInstallPrompt = null;
+      updatePwaStatusUI();
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updatePwaStatusUI();
+      showToast('MoltLog can be installed to your home screen.', 'info');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updatePwaStatusUI();
+      showToast('MoltLog installed on your device!', 'success');
+    });
+
+    window.addEventListener('online', updatePwaStatusUI);
+    window.addEventListener('offline', updatePwaStatusUI);
+
+    // =====================================================================
+    // FORMATTING, CALCULATION & UI RENDERING HELPERS
+    // =====================================================================
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return '—';
+      const parts = String(isoDate).split('-');
+      if (parts.length === 3) {
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (!Number.isNaN(dt.getTime())) {
+          return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+      }
+      return String(isoDate);
+    }
+
+    function daysBetween(startIso, endIso) {
+      if (!startIso || !endIso) return null;
+      const a = new Date(`${startIso}T00:00:00`);
+      const b = new Date(`${endIso}T00:00:00`);
+      if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return null;
+      return Math.max(0, Math.round((b - a) / (1000 * 60 * 60 * 24)));
+    }
+
+    function formatLegspan(dlsIn, includeUnit = true) {
+      if (typeof dlsIn !== 'number' || Number.isNaN(dlsIn)) return '—';
+      const converted = state.unit === 'cm' ? dlsIn * INCH_TO_CM : dlsIn;
+      const formatted = converted.toFixed(2);
+      return includeUnit ? `${formatted} ${state.unit}` : formatted;
+    }
+
+    function parseLegspanInputToInches(rawValue) {
+      const num = parseFloat(rawValue);
+      if (Number.isNaN(num) || num <= 0) return null;
+      return state.unit === 'cm' ? num / INCH_TO_CM : num;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, tone = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const palette = {
+        success: 'bg-slateelevated border-emerald-500/50 text-emerald-300',
+        error: 'bg-slateelevated border-terracotta/60 text-red-300',
+        info: 'bg-slateelevated border-amberochre/50 text-amberbright'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs font-medium shadow-xl transition-all ${palette[tone] || palette.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-1');
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    function getActiveSpecimen() {
+      if (!Array.isArray(state.specimens) || state.specimens.length === 0) return null;
+      let found = state.specimens.find((s) => s.id === state.activeSpecimenId);
+      if (!found) {
+        found = state.specimens[0];
+        state.activeSpecimenId = found.id;
+        saveState(state);
+      }
+      return found;
+    }
+
+    function getSpecimenEntriesSorted(specimenId) {
+      return state.entries
+        .filter((e) => e.specimenId === specimenId)
+        .slice()
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    }
+
+    function selectSpecimen(id) {
+      state.activeSpecimenId = id;
+      saveState(state);
+      renderAll();
+    }
+
+    function setUnit(nextUnit) {
+      state.unit = nextUnit === 'cm' ? 'cm' : 'in';
+      saveState(state);
+      renderAll();
+    }
+
+    function updateUnitLabels() {
+      const inBtn = document.getElementById('unit-in-btn');
+      const cmBtn = document.getElementById('unit-cm-btn');
+      const legendDls = document.getElementById('legend-dls-label');
+      const moltDlsLabel = document.getElementById('log-dls-label');
+      const checkDlsLabel = document.getElementById('log-check-dls-label');
+
+      if (inBtn) {
+        inBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+          state.unit === 'in'
+            ? 'bg-amberochre text-obsidian'
+            : 'text-slate-400 hover:text-white'
+        }`;
+      }
+      if (cmBtn) {
+        cmBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+          state.unit === 'cm'
+            ? 'bg-amberochre text-obsidian'
+            : 'text-slate-400 hover:text-white'
+        }`;
+      }
+      if (legendDls) {
+        legendDls.textContent = `Size / Legspan (${state.unit})`;
+      }
+      if (moltDlsLabel) {
+        moltDlsLabel.textContent = `New Legspan / Size (${state.unit}) *`;
+      }
+      if (checkDlsLabel) {
+        checkDlsLabel.textContent = `Measured Legspan / Size (${state.unit})`;
+      }
+    }
+
+    function updateChartMetricButtons() {
+      ['both', 'dls', 'weight'].forEach((metric) => {
+        const btn = document.getElementById(`chart-metric-${metric}`);
+        if (!btn) return;
+        btn.className = `px-2.5 py-1.5 rounded-lg font-medium transition-all ${
+          state.chartMetric === metric
+            ? 'bg-amberochre text-obsidian'
+            : 'text-slate-400 hover:text-white'
+        }`;
+      });
+    }
+
+    function updateLogFilterButtons() {
+      document.querySelectorAll('.log-filter-btn').forEach((btn) => {
+        const filterVal = btn.getAttribute('data-filter');
+        btn.className = `log-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+          logFilter === filterVal
+            ? 'bg-amberochre text-obsidian'
+            : 'text-slate-400 hover:text-white'
+        }`;
+      });
+    }
+
+    function setChartMetric(nextMetric) {
+      state.chartMetric = ['both', 'dls', 'weight'].includes(nextMetric) ? nextMetric : 'both';
+      saveState(state);
+      renderGrowthChart();
+      updateChartMetricButtons();
+    }
+
+    function setLogFilter(nextFilter) {
+      logFilter = nextFilter;
+      renderTimeline();
+      updateLogFilterButtons();
+    }
+
+    function setLogSearch(queryText) {
+      logSearch = String(queryText || '').trim().toLowerCase();
+      renderTimeline();
+    }
+
+    function getGroupBadgeStyle(group) {
+      switch (group) {
+        case 'Scorpion':
+          return 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+        case 'True Spider':
+          return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+        case 'Whip Scorpion / Vinegaroon':
+          return 'bg-purple-500/15 text-purple-300 border-purple-500/35';
+        case 'Other Arachnid':
+          return 'bg-sky-500/15 text-sky-300 border-sky-500/35';
+        default:
+          return 'bg-amberochre/15 text-amberbright border-amberochre/35';
+      }
+    }
+
+    function renderSpecimenThumbnail(spec, sizeClass = 'w-14 h-14') {
+      if (spec.photoDataUrl) {
+        return `<img src="${escapeHtml(spec.photoDataUrl)}" alt="${escapeHtml(spec.nickname)}" class="${sizeClass} rounded-xl object-cover border border-slate-700/90 shrink-0 bg-obsidian" />`;
+      }
+      return `
+        <div class="${sizeClass} rounded-xl bg-gradient-to-br from-slateelevated to-obsidian border border-slate-700/80 flex items-center justify-center text-amberbright shrink-0">
+          <svg class="w-6 h-6 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="14" rx="3.2" ry="4.2" fill="currentColor" fill-opacity="0.2" />
+            <circle cx="12" cy="8.5" r="2" />
+            <path d="M9.5 11L4 7.5L2.5 12" />
+            <path d="M14.5 11L20 7.5L21.5 12" />
+            <path d="M9 13.5L3 13.5L1.5 18.5" />
+            <path d="M15 13.5L21 13.5L22.5 18.5" />
+            <path d="M9.5 16L4.5 18.5L4 22" />
+            <path d="M14.5 16L19.5 18.5L20 22" />
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderSpecimenRoster() {
+      const listEl = document.getElementById('specimen-roster-list');
+      const detailEl = document.getElementById('active-specimen-card');
+      if (!listEl || !detailEl) return;
+
+      if (!state.specimens.length) {
+        listEl.innerHTML = '';
+        detailEl.innerHTML = `
+          <div class="text-center py-6 space-y-3">
+            <p class="text-sm text-slate-300 font-medium">No arachnid specimens in your roster yet.</p>
+            <button type="button" onclick="openSpecimenModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amberochre hover:bg-amberbright text-obsidian text-xs font-semibold transition-colors">
+              Add Your First Arachnid
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const active = getActiveSpecimen();
+
+      listEl.innerHTML = state.specimens
+        .map((spec) => {
+          const isSelected = active && spec.id === active.id;
+          const entries = getSpecimenEntriesSorted(spec.id);
+          const moltCount = entries.filter((e) => e.type === 'molt').length;
+          const latestDlsEntry = entries.slice().reverse().find((e) => typeof e.dlsIn === 'number');
+          const groupBadgeCls = getGroupBadgeStyle(spec.arachnidGroup);
+
+          return `
+            <button type="button" onclick="selectSpecimen('${escapeHtml(spec.id)}')" class="group text-left w-full rounded-2xl p-3.5 border transition-all flex items-center gap-3 ${
+              isSelected
+                ? 'bg-gradient-to-br from-slatecard to-slateelevated/80 border-amberochre/80 ring-1 ring-amberochre/35 shadow-md shadow-amberochre/10'
+                : 'bg-charcoal/90 border-slate-800/90 hover:border-slate-700 hover:bg-slatecard/70'
+            }">
+              ${renderSpecimenThumbnail(spec, 'w-12 h-12')}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-sm sm:text-base text-white truncate group-hover:text-amberbright transition-colors">${escapeHtml(spec.nickname)}</span>
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-obsidian/90 border border-slate-800 text-amberbright shrink-0">${latestDlsEntry ? formatLegspan(latestDlsEntry.dlsIn) : '—'}</span>
+                </div>
+                <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHtml(spec.species)}</p>
+                <div class="flex items-center justify-between gap-2 mt-1.5 text-[11px] text-slate-400">
+                  <span class="font-medium px-2 py-0.5 rounded-full border ${groupBadgeCls}">${escapeHtml(spec.arachnidGroup || 'Arachnid')}</span>
+                  <span class="truncate">${escapeHtml(spec.sex || 'Unsexed')} • ${moltCount} ${moltCount === 1 ? 'molt' : 'molts'}</span>
+                </div>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      if (!active) return;
+
+      const entries = getSpecimenEntriesSorted(active.id);
+      const moltCount = entries.filter((e) => e.type === 'molt').length;
+      const daysOwned = daysBetween(active.acquiredDate, todayISO());
+      const activeGroupBadgeCls = getGroupBadgeStyle(active.arachnidGroup);
+
+      detailEl.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+            ${renderSpecimenThumbnail(active, 'w-16 h-16 sm:w-20 sm:h-20')}
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-lg sm:text-xl font-bold text-white">${escapeHtml(active.nickname)}</h2>
+                <span class="text-xs px-2.5 py-0.5 rounded-full border font-semibold ${activeGroupBadgeCls}">${escapeHtml(active.arachnidGroup || 'Arachnid')}</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-obsidian text-slate-300 border border-slate-800">${escapeHtml(active.guild || 'Terrestrial')}</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-slatecard text-slate-300 border border-slate-700">${escapeHtml(active.sex || 'Unsexed')}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300">${escapeHtml(active.species)}</p>
+              <p class="text-xs text-slate-400">
+                Acquired ${formatDisplayDate(active.acquiredDate)}${daysOwned !== null ? ` (${daysOwned}d in care)` : ''} • ${moltCount} ${moltCount === 1 ? 'molt' : 'molts'}
+              </p>
+              ${active.notes ? `<p class="text-xs text-slate-400 pt-0.5 leading-relaxed">${escapeHtml(active.notes)}</p>` : ''}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 self-end md:self-center">
+            <button type="button" onclick="openLogModal('molt')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amberochre hover:bg-amberbright text-obsidian text-xs font-semibold transition-colors">
+              <span>+ Log Entry</span>
+            </button>
+            <button type="button" onclick="openSpecimenModal('${escapeHtml(active.id)}')" class="px-3 py-2 rounded-xl bg-slatecard hover:bg-slateelevated text-slate-200 border border-slate-700 text-xs font-medium transition-colors">
+              Edit &amp; Photo
+            </button>
+            <button type="button" onclick="confirmDeleteSpecimen('${escapeHtml(active.id)}')" class="px-3 py-2 rounded-xl bg-terracotta/10 hover:bg-terracotta/20 text-terracotta border border-terracotta/30 text-xs font-medium transition-colors">
+              Delete
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMetricsGrid() {
+      const gridEl = document.getElementById('metrics-grid');
+      if (!gridEl) return;
+
+      const active = getActiveSpecimen();
+      if (!active) {
+        gridEl.innerHTML = '';
+        return;
+      }
+
+      const entries = getSpecimenEntriesSorted(active.id);
+      const molts = entries.filter((e) => e.type === 'molt');
+      const latestMolt = molts.length ? molts[molts.length - 1] : null;
+      const latestDlsEntry = entries.slice().reverse().find((e) => typeof e.dlsIn === 'number');
+      const latestWeightEntry = entries.slice().reverse().find((e) => typeof e.weightGrams === 'number');
+
+      const daysSinceMolt = latestMolt ? daysBetween(latestMolt.date, todayISO()) : null;
+      let avgMoltInterval = null;
+      if (molts.length >= 2) {
+        let totalGap = 0;
+        for (let i = 1; i < molts.length; i++) {
+          totalGap += daysBetween(molts[i - 1].date, molts[i].date) || 0;
+        }
+        avgMoltInterval = Math.round(totalGap / (molts.length - 1));
+      }
+
+      const recentFeedings = entries.filter((e) => e.type === 'feeding').slice(-3);
+      const recentRefusals = recentFeedings.filter((e) => e.preyResponse === 'Refused').length;
+      const premoltWatchText =
+        recentRefusals >= 2 || (daysSinceMolt !== null && avgMoltInterval !== null && daysSinceMolt >= avgMoltInterval * 0.85)
+          ? 'Elevated (Watch Closely)'
+          : recentRefusals === 1
+          ? 'Monitor Prey Response'
+          : 'Routine / Active';
+
+      const cards = [
+        {
+          label: 'Current Legspan (DLS)',
+          value: latestDlsEntry ? formatLegspan(latestDlsEntry.dlsIn) : '—',
+          sub: latestDlsEntry ? `Measured ${formatDisplayDate(latestDlsEntry.date)}` : 'No DLS logged yet',
+          accent: 'text-amberbright'
+        },
+        {
+          label: 'Latest Weight',
+          value: latestWeightEntry ? `${Number(latestWeightEntry.weightGrams).toFixed(1)} g` : '—',
+          sub: latestWeightEntry ? `Recorded ${formatDisplayDate(latestWeightEntry.date)}` : 'No weight logged yet',
+          accent: 'text-emerald-400'
+        },
+        {
+          label: 'Days Since Last Molt',
+          value: daysSinceMolt !== null ? `${daysSinceMolt}d` : '—',
+          sub: avgMoltInterval !== null ? `Avg molt cycle: ~${avgMoltInterval} days` : latestMolt ? `Last molt: ${formatDisplayDate(latestMolt.date)}` : 'No molt logged yet',
+          accent: 'text-white'
+        },
+        {
+          label: 'Premolt Watch',
+          value: premoltWatchText,
+          sub: `${molts.length} total ${molts.length === 1 ? 'molt' : 'molts'} in record`,
+          accent: premoltWatchText.startsWith('Elevated') ? 'text-amberbright' : 'text-slate-200'
+        }
+      ];
+
+      gridEl.innerHTML = cards
+        .map(
+          (c) => `
+          <div class="rounded-2xl bg-charcoal border border-slate-800/90 p-4 sm:p-5 space-y-1.5">
+            <div class="text-xs font-medium text-slate-400">${escapeHtml(c.label)}</div>
+            <div class="text-xl sm:text-2xl font-bold ${c.accent} tracking-tight">${escapeHtml(c.value)}</div>
+            <div class="text-xs text-slate-400">${escapeHtml(c.sub)}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function renderGrowthChart() {
+      const wrapper = document.getElementById('growth-chart-wrapper');
+      const tooltip = document.getElementById('chart-tooltip');
+      if (!wrapper) return;
+      if (tooltip) tooltip.classList.add('hidden');
+
+      const active = getActiveSpecimen();
+      if (!active) {
+        wrapper.innerHTML = `<p class="text-xs text-slate-400 py-10">Select or add a specimen to view growth trajectory.</p>`;
+        return;
+      }
+
+      const entries = getSpecimenEntriesSorted(active.id).filter(
+        (e) => typeof e.dlsIn === 'number' || typeof e.weightGrams === 'number'
+      );
+
+      if (entries.length === 0) {
+        wrapper.innerHTML = `<p class="text-xs text-slate-400 py-10">Log a molt or size/weight check with measurements to plot growth.</p>`;
+        return;
+      }
+
+      const showDls = state.chartMetric === 'both' || state.chartMetric === 'dls';
+      const showWeight = state.chartMetric === 'both' || state.chartMetric === 'weight';
+
+      const width = 760;
+      const height = 270;
+      const padLeft = 52;
+      const padRight = showWeight && showDls ? 52 : 24;
+      const padTop = 20;
+      const padBottom = 38;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const dlsValues = entries.map((e) => (typeof e.dlsIn === 'number' ? (state.unit === 'cm' ? e.dlsIn * INCH_TO_CM : e.dlsIn) : null));
+      const weightValues = entries.map((e) => (typeof e.weightGrams === 'number' ? e.weightGrams : null));
+
+      const validDls = dlsValues.filter((v) => v !== null);
+      const validWeights = weightValues.filter((v) => v !== null);
+
+      const minDls = validDls.length ? Math.min(...validDls) * 0.85 : 0;
+      const maxDls = validDls.length ? Math.max(...validDls) * 1.1 : 1;
+      const dlsSpan = maxDls - minDls || 1;
+
+      const minW = validWeights.length ? Math.min(...validWeights) * 0.85 : 0;
+      const maxW = validWeights.length ? Math.max(...validWeights) * 1.1 : 1;
+      const wSpan = maxW - minW || 1;
+
+      const xForIndex = (idx) => {
+        if (entries.length === 1) return padLeft + plotW / 2;
+        return padLeft + (idx / (entries.length - 1)) * plotW;
+      };
+      const yForDls = (val) => padTop + plotH - ((val - minDls) / dlsSpan) * plotH;
+      const yForWeight = (val) => padTop + plotH - ((val - minW) / wSpan) * plotH;
+
+      let gridLines = '';
+      for (let i = 0; i <= 4; i++) {
+        const y = padTop + (i / 4) * plotH;
+        const labelVal = (maxDls - (i / 4) * dlsSpan).toFixed(state.unit === 'cm' ? 1 : 2);
+        gridLines += `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}" stroke="#1e2636" stroke-dasharray="3 3" />`;
+        if (showDls && validDls.length) {
+          gridLines += `<text x="${padLeft - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10">${labelVal}</text>`;
+        }
+        if (showWeight && validWeights.length) {
+          const wLabel = (maxW - (i / 4) * wSpan).toFixed(1);
+          const xPos = showDls ? width - padRight + 8 : padLeft - 8;
+          const anchor = showDls ? 'start' : 'end';
+          gridLines += `<text x="${xPos}" y="${(y + 4).toFixed(1)}" text-anchor="${anchor}" fill="#34d399" font-size="10">${showDls ? wLabel + 'g' : wLabel}</text>`;
+        }
+      }
+
+      const xLabels = entries
+        .map((e, idx) => {
+          if (entries.length > 6 && idx % 2 !== 0 && idx !== entries.length - 1) return '';
+          const x = xForIndex(idx);
+          return `<text x="${x.toFixed(1)}" y="${height - 10}" text-anchor="middle" fill="#94a3b8" font-size="10">${escapeHtml(formatDisplayDate(e.date))}</text>`;
+        })
+        .join('');
+
+      let dlsPath = '';
+      let dlsDots = '';
+      if (showDls) {
+        const pts = entries
+          .map((e, idx) => (dlsValues[idx] !== null ? `${xForIndex(idx).toFixed(1)},${yForDls(dlsValues[idx]).toFixed(1)}` : null))
+          .filter(Boolean);
+        if (pts.length >= 2) {
+          dlsPath = `<polyline fill="none" stroke="#f5a638" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />`;
+        }
+        dlsDots = entries
+          .map((e, idx) => {
+            if (dlsValues[idx] === null) return '';
+            const cx = xForIndex(idx).toFixed(1);
+            const cy = yForDls(dlsValues[idx]).toFixed(1);
+            const isMolt = e.type === 'molt';
+            return `<circle cx="${cx}" cy="${cy}" r="${isMolt ? '5.5' : '4'}" fill="${isMolt ? '#f5a638' : '#181d26'}" stroke="#f5a638" stroke-width="2" class="cursor-pointer chart-point" data-idx="${idx}" />`;
+          })
+          .join('');
+      }
+
+      let weightPath = '';
+      let weightDots = '';
+      if (showWeight) {
+        const pts = entries
+          .map((e, idx) => (weightValues[idx] !== null ? `${xForIndex(idx).toFixed(1)},${yForWeight(weightValues[idx]).toFixed(1)}` : null))
+          .filter(Boolean);
+        if (pts.length >= 2) {
+          weightPath = `<polyline fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="${showDls ? '5 3' : ''}" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />`;
+        }
+        weightDots = entries
+          .map((e, idx) => {
+            if (weightValues[idx] === null) return '';
+            const cx = xForIndex(idx).toFixed(1);
+            const cy = yForWeight(weightValues[idx]).toFixed(1);
+            return `<circle cx="${cx}" cy="${cy}" r="3.5" fill="#34d399" class="cursor-pointer chart-point" data-idx="${idx}" />`;
+          })
+          .join('');
+      }
+
+      wrapper.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto max-h-[300px] select-none" role="img" aria-label="Tarantula growth chart">
+          ${gridLines}
+          ${xLabels}
+          ${weightPath}
+          ${dlsPath}
+          ${weightDots}
+          ${dlsDots}
+        </svg>
+      `;
+
+      if (tooltip) {
+        wrapper.querySelectorAll('.chart-point').forEach((pt) => {
+          pt.addEventListener('mouseenter', (ev) => {
+            const idx = Number(pt.getAttribute('data-idx'));
+            const item = entries[idx];
+            if (!item) return;
+            const dlsText = typeof item.dlsIn === 'number' ? formatLegspan(item.dlsIn) : '—';
+            const wText = typeof item.weightGrams === 'number' ? `${Number(item.weightGrams).toFixed(1)} g` : '—';
+            tooltip.innerHTML = `
+              <div class="font-semibold text-white">${formatDisplayDate(item.date)} • ${escapeHtml(item.type.toUpperCase())}</div>
+              <div class="text-amberbright mt-0.5">Legspan: ${escapeHtml(dlsText)}</div>
+              <div class="text-emerald-400">Weight: ${escapeHtml(wText)}</div>
+              ${item.notes ? `<div class="text-slate-300 mt-1 line-clamp-2">${escapeHtml(item.notes)}</div>` : ''}
+            `;
+            tooltip.classList.remove('hidden');
+            tooltip.style.left = `${Math.min(window.innerWidth - 220, ev.clientX + 12)}px`;
+            tooltip.style.top = `${Math.max(12, ev.clientY - 64)}px`;
+          });
+          pt.addEventListener('mouseleave', () => {
+            tooltip.classList.add('hidden');
+          });
+        });
+      }
+    }
+
+    function renderTimeline() {
+      const listEl = document.getElementById('timeline-list');
+      if (!listEl) return;
+
+      const active = getActiveSpecimen();
+      if (!active) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400">No specimen selected.</p>`;
+        return;
+      }
+
+      const filtered = getSpecimenEntriesSorted(active.id)
+        .reverse()
+        .filter((entry) => {
+          if (logFilter !== 'all' && entry.type !== logFilter) return false;
+          if (!logSearch) return true;
+          const haystack = [
+            entry.type,
+            entry.date,
+            entry.notes,
+            entry.prey,
+            entry.preyResponse,
+            entry.careAction,
+            entry.abdomenState,
+            entry.sexUpdate
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(logSearch);
+        });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="rounded-xl bg-obsidian/70 border border-slate-800/80 p-6 text-center text-xs text-slate-400">
+            No matching log entries found for ${escapeHtml(active.nickname)}.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((entry) => {
+          const badgeMap = {
+            molt: { label: 'Molt Event', cls: 'bg-amberochre/20 text-amberbright border-amberochre/40' },
+            feeding: { label: 'Feeding & Care', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+            check: { label: 'Size / Weight Check', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30' }
+          };
+          const badge = badgeMap[entry.type] || { label: entry.type, cls: 'bg-slatecard text-slate-300 border-slate-700' };
+
+          const metaBits = [];
+          if (typeof entry.dlsIn === 'number') metaBits.push(`DLS: ${formatLegspan(entry.dlsIn)}`);
+          if (typeof entry.weightGrams === 'number') metaBits.push(`Weight: ${Number(entry.weightGrams).toFixed(1)} g`);
+          if (entry.prey) metaBits.push(`Prey: ${entry.prey} (${entry.preyResponse || 'Logged'})`);
+          if (entry.temp) metaBits.push(`Temp: ${entry.temp}`);
+          if (entry.humidity) metaBits.push(`Humidity: ${entry.humidity}`);
+          if (entry.careAction) metaBits.push(`Care: ${entry.careAction}`);
+          if (entry.abdomenState) metaBits.push(`Abdomen: ${entry.abdomenState}`);
+          if (entry.sexUpdate) metaBits.push(`Sexing: ${entry.sexUpdate}`);
+
+          return `
+            <article class="rounded-xl bg-obsidian/80 border border-slate-800/90 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badge.cls}">${escapeHtml(badge.label)}</span>
+                  <span class="text-xs font-medium text-slate-300">${formatDisplayDate(entry.date)}</span>
+                </div>
+                ${
+                  metaBits.length
+                    ? `<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300 pt-0.5">${metaBits
+                        .map((b) => `<span>• ${escapeHtml(b)}</span>`)
+                        .join('')}</div>`
+                    : ''
+                }
+                ${entry.notes ? `<p class="text-xs text-slate-400 leading-relaxed pt-0.5">${escapeHtml(entry.notes)}</p>` : ''}
+              </div>
+              <button type="button" onclick="confirmDeleteEntry('${escapeHtml(entry.id)}')" class="self-end sm:self-start px-2.5 py-1 rounded-lg text-[11px] text-slate-400 hover:text-terracotta hover:bg-terracotta/10 transition-colors shrink-0">
+                Remove
+              </button>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAll() {
+      updateUnitLabels();
+      updateChartMetricButtons();
+      updateLogFilterButtons();
+      updateAiAssistantSubtitle();
+      renderSpecimenRoster();
+      renderMetricsGrid();
+      renderGrowthChart();
+      renderTimeline();
+      renderAiChat();
+    }
+
+    // =====================================================================
+    // MODALS, FORMS & CRUD ACTIONS
+    // =====================================================================
+    function updateSpecimenPhotoPreview() {
+      const row = document.getElementById('specimen-photo-preview-row');
+      const img = document.getElementById('specimen-photo-preview-img');
+      if (!row || !img) return;
+
+      if (draftSpecimenPhotoDataUrl) {
+        img.src = draftSpecimenPhotoDataUrl;
+        row.classList.remove('hidden');
+        row.classList.add('flex');
+      } else {
+        img.src = '';
+        row.classList.add('hidden');
+        row.classList.remove('flex');
+      }
+    }
+
+    function clearSpecimenPhoto() {
+      draftSpecimenPhotoDataUrl = '';
+      const fileInput = document.getElementById('specimen-photo-file');
+      if (fileInput) fileInput.value = '';
+      updateSpecimenPhotoPreview();
+    }
+
+    function compressImageDataUrl(dataUrl, maxSize = 480, quality = 0.82) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxSize || height > maxSize) {
+            if (width >= height) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, width);
+          canvas.height = Math.max(1, height);
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(dataUrl);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function handleSpecimenPhotoFile(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const rawUrl = String(e.target?.result || '');
+        if (!rawUrl) return;
+        draftSpecimenPhotoDataUrl = await compressImageDataUrl(rawUrl, 480, 0.82);
+        updateSpecimenPhotoPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function stopSpecimenCamera() {
+      if (specimenCameraStream) {
+        specimenCameraStream.getTracks().forEach((track) => track.stop());
+        specimenCameraStream = null;
+      }
+      const video = document.getElementById('specimen-camera-video');
+      const panel = document.getElementById('specimen-camera-panel');
+      const label = document.getElementById('specimen-camera-toggle-label');
+      if (video) video.srcObject = null;
+      if (panel) panel.classList.add('hidden');
+      if (label) label.textContent = 'Use Camera';
+    }
+
+    async function toggleSpecimenCamera() {
+      const panel = document.getElementById('specimen-camera-panel');
+      if (panel && !panel.classList.contains('hidden')) {
+        stopSpecimenCamera();
+        return;
+      }
+
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        const fileInput = document.getElementById('specimen-photo-file');
+        if (fileInput) fileInput.click();
+        return;
+      }
+
+      try {
+        specimenCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        const video = document.getElementById('specimen-camera-video');
+        const label = document.getElementById('specimen-camera-toggle-label');
+        if (video) {
+          video.srcObject = specimenCameraStream;
+        }
+        if (panel) panel.classList.remove('hidden');
+        if (label) label.textContent = 'Camera On';
+      } catch (err) {
+        console.warn('Camera access declined or unavailable:', err);
+        showToast('Camera unavailable—opening photo picker instead.', 'info');
+        const fileInput = document.getElementById('specimen-photo-file');
+        if (fileInput) fileInput.click();
+      }
+    }
+
+    async function captureSpecimenPhotoFromCamera() {
+      const video = document.getElementById('specimen-camera-video');
+      if (!video || !video.videoWidth || !video.videoHeight) {
+        showToast('Camera frame not ready yet.', 'info');
+        return;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const rawDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+      draftSpecimenPhotoDataUrl = await compressImageDataUrl(rawDataUrl, 480, 0.82);
+      updateSpecimenPhotoPreview();
+      stopSpecimenCamera();
+      showToast('Captured specimen photo!', 'success');
+    }
+
+    function openSpecimenModal(editId = null) {
+      stopSpecimenCamera();
+      const modal = document.getElementById('specimen-modal');
+      const title = document.getElementById('specimen-modal-title');
+      const editInput = document.getElementById('specimen-edit-id');
+      const nickInput = document.getElementById('specimen-nickname');
+      const groupInput = document.getElementById('specimen-arachnid-group');
+      const sexInput = document.getElementById('specimen-sex');
+      const speciesInput = document.getElementById('specimen-species');
+      const guildInput = document.getElementById('specimen-guild');
+      const acquiredInput = document.getElementById('specimen-acquired');
+      const notesInput = document.getElementById('specimen-notes');
+      const fileInput = document.getElementById('specimen-photo-file');
+      if (!modal) return;
+
+      if (fileInput) fileInput.value = '';
+
+      if (editId) {
+        const spec = state.specimens.find((s) => s.id === editId);
+        if (spec) {
+          title.textContent = `Edit ${spec.nickname}`;
+          editInput.value = spec.id;
+          nickInput.value = spec.nickname || '';
+          groupInput.value = spec.arachnidGroup || 'Tarantula';
+          sexInput.value = spec.sex || 'Unsexed (Instar/Juv)';
+          speciesInput.value = spec.species || '';
+          guildInput.value = spec.guild || 'Terrestrial';
+          acquiredInput.value = spec.acquiredDate || todayISO();
+          notesInput.value = spec.notes || '';
+          draftSpecimenPhotoDataUrl = spec.photoDataUrl || '';
+        }
+      } else {
+        title.textContent = 'Add Arachnid Specimen';
+        editInput.value = '';
+        nickInput.value = '';
+        groupInput.value = 'Tarantula';
+        sexInput.value = 'Unsexed (Instar/Juv)';
+        speciesInput.value = '';
+        guildInput.value = 'Terrestrial';
+        acquiredInput.value = todayISO();
+        notesInput.value = '';
+        draftSpecimenPhotoDataUrl = '';
+      }
+
+      updateSpecimenPhotoPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSpecimenModal() {
+      stopSpecimenCamera();
+      const modal = document.getElementById('specimen-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSpecimenSubmit(event) {
+      event.preventDefault();
+      const editId = document.getElementById('specimen-edit-id').value.trim();
+      const nickname = document.getElementById('specimen-nickname').value.trim();
+      const arachnidGroup = document.getElementById('specimen-arachnid-group').value;
+      const sex = document.getElementById('specimen-sex').value;
+      const species = document.getElementById('specimen-species').value.trim();
+      const guild = document.getElementById('specimen-guild').value;
+      const acquiredDate = document.getElementById('specimen-acquired').value || todayISO();
+      const notes = document.getElementById('specimen-notes').value.trim();
+      const photoDataUrl = draftSpecimenPhotoDataUrl || '';
+
+      if (!nickname || !species) {
+        showToast('Please enter both a nickname and species.', 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = state.specimens.findIndex((s) => s.id === editId);
+        if (idx !== -1) {
+          state.specimens[idx] = { ...state.specimens[idx], nickname, arachnidGroup, sex, species, guild, acquiredDate, notes, photoDataUrl };
+          state.activeSpecimenId = editId;
+          showToast(`Updated ${nickname}.`, 'success');
+        }
+      } else {
+        const newId = `spec-${Date.now()}`;
+        state.specimens.push({
+          id: newId,
+          nickname,
+          arachnidGroup,
+          sex,
+          species,
+          guild,
+          acquiredDate,
+          notes,
+          photoDataUrl
+        });
+        state.activeSpecimenId = newId;
+        showToast(`Added ${nickname} (${arachnidGroup}) to MoltLog.`, 'success');
+      }
+
+      saveState(state);
+      closeSpecimenModal();
+      renderAll();
+    }
+
+    function switchLogFormType(type) {
+      currentLogFormType = ['molt', 'feeding', 'check'].includes(type) ? type : 'molt';
+      ['molt', 'feeding', 'check'].forEach((t) => {
+        const tab = document.getElementById(`type-tab-${t}`);
+        const section = document.getElementById(`${t}-fields`);
+        const isActive = t === currentLogFormType;
+        if (tab) {
+          tab.className = `py-2 px-2 rounded-lg text-xs font-semibold transition-all ${
+            isActive ? 'bg-amberochre text-obsidian' : 'text-slate-400 hover:text-white'
+          }`;
+        }
+        if (section) {
+          section.classList.toggle('hidden', !isActive);
+        }
+      });
+    }
+
+    function openLogModal(defaultType = 'molt') {
+      const active = getActiveSpecimen();
+      if (!active) {
+        showToast('Add an arachnid specimen first before logging entries.', 'info');
+        openSpecimenModal();
+        return;
+      }
+
+      const modal = document.getElementById('log-modal');
+      const subtitle = document.getElementById('log-modal-specimen-subtitle');
+      if (!modal) return;
+
+      if (subtitle) {
+        subtitle.textContent = `Logging for ${active.nickname} (${active.species})`;
+      }
+
+      document.getElementById('log-form').reset();
+      document.getElementById('log-date').value = todayISO();
+      switchLogFormType(defaultType);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLogModal() {
+      const modal = document.getElementById('log-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleLogSubmit(event) {
+      event.preventDefault();
+      const active = getActiveSpecimen();
+      if (!active) return;
+
+      const date = document.getElementById('log-date').value || todayISO();
+      const rawWeight = document.getElementById('log-weight').value;
+      const weightGrams = rawWeight !== '' && !Number.isNaN(parseFloat(rawWeight)) ? parseFloat(rawWeight) : undefined;
+      const notes = document.getElementById('log-notes').value.trim();
+
+      const entry = {
+        id: `e-${Date.now()}`,
+        specimenId: active.id,
+        type: currentLogFormType,
+        date,
+        weightGrams,
+        notes
+      };
+
+      if (currentLogFormType === 'molt') {
+        const dlsIn = parseLegspanInputToInches(document.getElementById('log-dls').value);
+        if (!dlsIn) {
+          showToast('Please enter a valid new legspan (DLS).', 'error');
+          return;
+        }
+        entry.dlsIn = Number(dlsIn.toFixed(4));
+        const sexUpdate = document.getElementById('log-sex-check').value;
+        if (sexUpdate) {
+          entry.sexUpdate = sexUpdate;
+          const specIdx = state.specimens.findIndex((s) => s.id === active.id);
+          if (specIdx !== -1) {
+            state.specimens[specIdx].sex = sexUpdate;
+          }
+        }
+      } else if (currentLogFormType === 'feeding') {
+        entry.prey = document.getElementById('log-prey').value.trim();
+        entry.preyResponse = document.getElementById('log-prey-response').value;
+        entry.temp = document.getElementById('log-temp').value.trim();
+        entry.humidity = document.getElementById('log-humidity').value.trim();
+        entry.careAction = document.getElementById('log-care-action').value.trim();
+      } else if (currentLogFormType === 'check') {
+        const checkDls = parseLegspanInputToInches(document.getElementById('log-check-dls').value);
+        if (checkDls) {
+          entry.dlsIn = Number(checkDls.toFixed(4));
+        }
+        entry.abdomenState = document.getElementById('log-abdomen-state').value;
+      }
+
+      state.entries.push(entry);
+      saveState(state);
+      closeLogModal();
+      renderAll();
+      showToast(`Saved ${currentLogFormType} entry for ${active.nickname}.`, 'success');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      const titleEl = document.getElementById('confirm-modal-title');
+      const msgEl = document.getElementById('confirm-modal-message');
+      const okBtn = document.getElementById('confirm-modal-ok-btn');
+      if (!modal || !okBtn) return;
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      pendingConfirmCallback = onConfirm;
+
+      okBtn.onclick = () => {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    function confirmDeleteSpecimen(specimenId) {
+      const spec = state.specimens.find((s) => s.id === specimenId);
+      if (!spec) return;
+      openConfirmModal(
+        `Delete ${spec.nickname}?`,
+        `This removes ${spec.nickname} (${spec.species}) and all associated molt and husbandry entries from browser storage.`,
+        () => {
+          state.specimens = state.specimens.filter((s) => s.id !== specimenId);
+          state.entries = state.entries.filter((e) => e.specimenId !== specimenId);
+          if (state.activeSpecimenId === specimenId) {
+            state.activeSpecimenId = state.specimens[0]?.id || null;
+          }
+          saveState(state);
+          renderAll();
+          showToast(`Deleted ${spec.nickname}.`, 'info');
+        }
+      );
+    }
+
+    function confirmDeleteEntry(entryId) {
+      openConfirmModal(
+        'Delete Log Entry?',
+        'Are you sure you want to remove this entry from the timeline?',
+        () => {
+          state.entries = state.entries.filter((e) => e.id !== entryId);
+          saveState(state);
+          renderAll();
+          showToast('Log entry removed.', 'info');
+        }
+      );
+    }
+
+    // =====================================================================
+    // BACKUP, EXPORT & IMPORT
+    // =====================================================================
+    function openBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function triggerFileDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = JSON.stringify(
+        {
+          exportedAt: new Date().toISOString(),
+          unit: state.unit,
+          specimens: state.specimens,
+          entries: state.entries
+        },
+        null,
+        2
+      );
+      triggerFileDownload(`moltlog-backup-${todayISO()}.json`, payload, 'application/json;charset=utf-8;');
+      showToast('Downloaded JSON backup.', 'success');
+    }
+
+    function exportCSV() {
+      const specimenMap = new Map(state.specimens.map((s) => [s.id, s]));
+      const headers = [
+        'Date',
+        'Specimen',
+        'Arachnid Type',
+        'Species',
+        'Type',
+        'Size / Legspan (in)',
+        'Size / Legspan (cm)',
+        'Weight (g)',
+        'Prey',
+        'Response',
+        'Temp',
+        'Humidity',
+        'Care Action',
+        'Body / Premolt',
+        'Notes'
+      ];
+      const csvEscape = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+      const rows = state.entries
+        .slice()
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+        .map((e) => {
+          const spec = specimenMap.get(e.specimenId) || {};
+          const dlsIn = typeof e.dlsIn === 'number' ? e.dlsIn.toFixed(2) : '';
+          const dlsCm = typeof e.dlsIn === 'number' ? (e.dlsIn * INCH_TO_CM).toFixed(2) : '';
+          const wGrams = typeof e.weightGrams === 'number' ? Number(e.weightGrams).toFixed(1) : '';
+          return [
+            e.date,
+            spec.nickname || e.specimenId,
+            spec.arachnidGroup || '',
+            spec.species || '',
+            e.type,
+            dlsIn,
+            dlsCm,
+            wGrams,
+            e.prey || '',
+            e.preyResponse || '',
+            e.temp || '',
+            e.humidity || '',
+            e.careAction || '',
+            e.abdomenState || '',
+            e.notes || ''
+          ]
+            .map(csvEscape)
+            .join(',');
+        });
+
+      const csvContent = [headers.map(csvEscape).join(','), ...rows].join('\n');
+      triggerFileDownload(`moltlog-entries-${todayISO()}.csv`, csvContent, 'text/csv;charset=utf-8;');
+      showToast('Downloaded CSV log export.', 'success');
+    }
+
+    function handleImportFile(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const textarea = document.getElementById('import-json-textarea');
+        if (textarea) textarea.value = String(e.target?.result || '');
+      };
+      reader.readAsText(file);
+    }
+
+    function importJSONFromTextarea() {
+      const textarea = document.getElementById('import-json-textarea');
+      const raw = (textarea?.value || '').trim();
+      if (!raw) {
+        showToast('Paste or select a JSON backup file first.', 'error');
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.specimens) || !Array.isArray(parsed.entries)) {
+          throw new Error('JSON must include specimens and entries arrays');
+        }
+        state.specimens = parsed.specimens;
+        state.entries = parsed.entries;
+        if (parsed.unit === 'cm' || parsed.unit === 'in') {
+          state.unit = parsed.unit;
+        }
+        state.activeSpecimenId = state.specimens[0]?.id || null;
+        saveState(state);
+        closeBackupModal();
+        renderAll();
+        showToast(`Restored ${state.specimens.length} specimens and ${state.entries.length} entries.`, 'success');
+      } catch (err) {
+        console.error('Import error:', err);
+        showToast('Invalid MoltLog JSON backup format.', 'error');
+      }
+    }
+
+    function resetToSampleData() {
+      openConfirmModal(
+        'Reset to Sample Data?',
+        'This replaces your current specimens and logs with the default starter collection.',
+        () => {
+          state = createInitialData();
+          saveState(state);
+          closeBackupModal();
+          renderAll();
+          showToast('Reset to starter sample data.', 'info');
+        }
+      );
+    }
+
+    // Initialize manifest, icons, service worker, and main app render
+    initDynamicManifestAndIcons();
+    registerOfflineServiceWorker();
+    updatePwaStatusUI();
+    renderAll();
+  </script>
+
+</body></html>
